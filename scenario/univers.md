@@ -70,6 +70,21 @@ Chacune donne un tiers de l'enquête, et des signes que Vidal est vivant.
 | M1 | identité connue | B, ch. 1 | la fermière reçoit ton signalement et n'ouvre pas (ch. 3) |
 | M2 | sans téléphone | C, ch. 2 | tu ne peux pas prouver que tu cherches Claire (ch. 3) |
 
+## Carnet d'enquête et fins
+La map garde une seule arrivée. La dernière page change selon la partie. Les conditions sont dans `fins.json`, dans cet ordre : la première remplie l'emporte.
+
+| Fin | Condition |
+|---|---|
+| Quarante fois | les analyses ont été montrées à Ferrand (C4-9e) |
+| Les cendres | Kessler éloigné par radio (B4-10d), sans aucune pièce à conviction |
+| À ton nom | le héros a donné son nom au chauffeur (marque M1) |
+| Pièces à conviction | au moins une pièce en main |
+| Parole contre parole | rien de tout cela |
+
+**Pourquoi une pièce compte :** les relevés de Vidal ne suffisent pas, car on dira qu'un mort a tout inventé. Il faut une preuve qui ne vienne pas de lui.
+
+Les indices sont dans `indices.md`. Un indice rapporte ce que la page a montré, jamais ce qu'il faut en conclure. Un paragraphe des fins (`echos`) rappelle ce qu'est devenu le chef affronté.
+
 ## Règles d'écriture
 - Deuxième personne, présent. 40 à 80 mots par nœud.
 - **Chaque page se termine sur une question, un bruit ou un détail qui cloche.** On tourne la page pour savoir.

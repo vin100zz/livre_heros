@@ -3,6 +3,7 @@ import { REGLES, prevoir } from './regles.js';
 import { texteDe, choixDe, lieuDe, sansArticle, majuscule } from './textes.js';
 import { sceneDe, sceneCombat, sceneAccueil } from './scene.js';
 import { dessinerCarte } from './carte.js';
+import { indicesDe, nouveauxIndices, varianteDe, completer } from './enquete.js';
 
 const jeu = document.getElementById('jeu');
 const echap = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -14,20 +15,23 @@ const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const lire = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
 const ecrire = (cle, v) => { try { v === null ? localStorage.removeItem(cle) : localStorage.setItem(cle, JSON.stringify(v)); } catch { /* sans sauvegarde */ } };
 
-let map, N, scenario, univers, etat = null, ecran = 'accueil', confirmer = false, carteOuverte = false, avis = '', horsLigne = false;
-let carnet = { connus: [], quetes: [] };
+let map, N, scenario, univers, etat = null, ecran = 'accueil', confirmer = false, panneau = null, avis = '', horsLigne = false;
+let carnet = { connus: [], quetes: [], indices: [], fins: [] };
+const toutesLesFins = () => scenario.enquete.variantes.filter(v => v.fin);
 
 // --- Écrans
 function accueil() {
   const enCours = etat && !['fin', 'mort'].includes(etat.phase);
   const record = carnet.quetes.length ? `${pluriel(carnet.quetes.length, 'enquête')} bouclée${carnet.quetes.length > 1 ? 's' : ''}. ` : '';
-  const decouverte = carnet.connus.length ? `${pluriel(carnet.connus.length, 'lieu').replace('lieus', 'lieux')} découverts sur ${map.noeuds.length}.` : univers.accroche;
+  const decouverte = carnet.connus.length ? `${pluriel(carnet.connus.length, 'lieu').replace('lieus', 'lieux')} découvert${carnet.connus.length > 1 ? 's' : ''} sur ${map.noeuds.length}.` : univers.accroche;
+  const fins = carnet.fins.length ? ` ${pluriel(carnet.fins.length, 'fin')} sur ${toutesLesFins().length}.` : '';
   return `<div class="scene vN">${sceneAccueil()}<h1 tabindex="-1">${univers.titre}</h1></div><div class="menu">`
     + (avis ? `<p role="status">${avis}</p>` : '')
     + (confirmer ? `<p>Ton enquête en cours, à l'étape ${etat.trace.length}, sera effacée.</p><button class="fort" data-a="nouvelle">Effacer et recommencer</button><button class="voile" data-a="annuler">Garder mon enquête</button>`
       : enCours ? `<button class="fort" data-a="continuer">Continuer, étape ${etat.trace.length}</button><button class="voile" data-a="demander">Nouvelle enquête</button>`
       : '<button class="fort" data-a="nouvelle">Commencer l’enquête</button>')
-    + `<p>${record}${decouverte}${horsLigne ? ' Prêt à jouer hors ligne.' : ''}</p></div>`;
+    + (!confirmer && carnet.indices.length ? '<button class="voile" data-a="carnet">Carnet d’enquête</button>' : '')
+    + `<p>${record}${decouverte}${fins}${horsLigne ? ' Prêt à jouer hors ligne.' : ''}</p></div>`;
 }
 
 const vie = v => `<div class="barre"><i style="width:${100 * v / REGLES.vieMax}%"></i></div>`;
@@ -36,6 +40,7 @@ function hud() {
   const poche = [...h.objets.map(o => sansArticle(univers.objets[o])), ...h.marques.map(m => univers.marques[m].nom)].join(', ');
   return `<header class="hud"><div><div class="chiffres"><span>Vie ${h.vie} sur ${REGLES.vieMax}</span><span>Force ${h.force}</span></div>${vie(h.vie)}</div>`
     + '<button class="icone" data-a="carte" aria-label="Voir la map"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg></button>'
+    + `<button class="icone" data-a="carnet" aria-label="Ouvrir le carnet d’enquête"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h13v18H6zM3.500 8H8M3.500 12H8M3.500 16H8M11.500 8H16M11.500 12H16"/></svg>${etat.phase !== 'rencontre' && nouveauxIndices(etat, scenario.enquete).length ? '<i class="point"></i>' : ''}</button>`
     + '<button class="icone" data-a="accueil" aria-label="Retour à l\'accueil"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>'
     + (poche ? `<p class="poche">${majuscule(poche)}</p>` : '') + '</header>';
 }
@@ -53,10 +58,18 @@ function note() {
   return `<p class="note ${classe}" role="status">${t}</p>`;
 }
 
+function trouvailles() {
+  const nouveaux = nouveauxIndices(etat, scenario.enquete); if (!nouveaux.length) return '';
+  const pieces = nouveaux.filter(i => i.nom), simples = nouveaux.length - pieces.length;
+  const t = [...pieces.map(i => `Pièce à conviction : ${i.nom}`), ...(simples ? [simples > 1 ? `${simples} nouveaux indices` : 'Nouvel indice'] : [])].join('. ');
+  return `<button class="note indice${pieces.length ? ' piece' : ''}" data-a="carnet"><span>${echap(t)}</span><b>Carnet</b></button>`;
+}
+
 function recit() {
   const n = N[etat.noeud], t = texteDe(n, scenario), vaincu = etat.note?.type === 'victoire';
   const lieu = `${lieuDe(n, univers)}, étape ${etat.trace.length}`;
-  let titre = t.titre, prose = t.texte, bas;
+  const variante = varianteDe(etat, scenario.enquete);
+  let titre = variante?.titre ?? t.titre, prose = completer(variante?.texte ?? t.texte, etat, scenario.enquete), bas, apres = trouvailles();
   if (vaincu) { titre = 'La voie est libre'; prose = t.victoire; }
   if (etat.phase === 'rencontre') {
     bas = `<button class="fort" data-a="engager">Combattre<br><small>${echap(t.ennemi)}, niveau ${n.niveau}</small></button>`;
@@ -65,6 +78,7 @@ function recit() {
   } else if (etat.phase === 'fin') {
     const voies = [...new Set(etat.trace.map(id => N[id].voie).filter(Boolean))].map(v => univers.voies[v].vers).join(', puis ');
     prose += `\n${etat.trace.length} étapes par ${voies}, ${pluriel(etat.stats.combats, 'combat')} et ${pluriel(etat.stats.defaites, 'défaite')}.`;
+    if (variante?.fin) apres = `<div class="note fin"><p>Fin : ${echap(variante.fin)}</p><p>${echap(variante.raison)}</p><p>${pluriel(carnet.fins.length, 'fin')} découverte${carnet.fins.length > 1 ? 's' : ''} sur ${toutesLesFins().length}</p></div>`;
     bas = '<button class="fort" data-a="nouvelle">Tenter une autre voie</button><button class="voile" data-a="accueil">Accueil</button>';
   } else {
     const choix = M.choixPossibles(N, etat);
@@ -76,7 +90,7 @@ function recit() {
   }
   const paragraphes = prose.split(/\n+/).map(p => `<p class="prose">${mis(p)}</p>`).join('');
   return `${hud()}<div class="scene v${n.voie ?? 'N'}">${etat.phase === 'rencontre' ? sceneCombat(n.id, n.niveau) : sceneDe(n)}</div>`
-    + `<main class="texte"><div class="entre"><p class="lieu">${lieu}</p><h2 tabindex="-1">${echap(titre)}</h2>${note()}${paragraphes}<p class="lieu">${t.provisoire ? 'Texte provisoire, page' : 'Page'} ${n.id}</p></div></main>`
+    + `<main class="texte"><div class="entre"><p class="lieu">${lieu}</p><h2 tabindex="-1">${echap(titre)}</h2>${note()}${paragraphes}${apres}<p class="lieu">${t.provisoire ? 'Texte provisoire, page' : 'Page'} ${n.id}</p></div></main>`
     + `<nav class="choix" aria-label="Tes choix"><div>${bas}</div></nav>`;
 }
 
@@ -110,13 +124,28 @@ function carte() {
   return `<div class="carte" role="dialog" aria-modal="true" aria-label="Map"><header><div><h2 tabindex="-1">Ton chemin</h2><p>Étape ${etat.trace.length} sur une cinquantaine</p></div><button class="voile" data-a="fermer">Fermer</button></header><main>${dessinerCarte(map, N, univers, etat, new Set(carnet.connus), Math.min(innerWidth, 560))}</main></div>`;
 }
 
+// Le carnet garde les indices des parties précédentes, à part : seuls ceux de cette nuit comptent pour la fin.
+function carnetOuvert() {
+  const { questions, indices } = scenario.enquete, ici = new Set(etat ? indicesDe(etat, scenario.enquete).map(i => i.id) : []);
+  const neufs = new Set(etat ? nouveauxIndices(etat, scenario.enquete).map(i => i.id) : []), avant = new Set(carnet.indices);
+  const ligne = i => `<li class="${ici.has(i.id) ? '' : 'ancien'}">${i.nom ? `<b>${echap(majuscule(i.nom))}.</b> ` : ''}${echap(i.texte)}${neufs.has(i.id) ? ' <em>Nouveau</em>' : ''}</li>`;
+  const sections = questions.map(q => {
+    const tous = indices.filter(i => i.question === q.id), cette = tous.filter(i => ici.has(i.id)), autres = tous.filter(i => !ici.has(i.id) && avant.has(i.id));
+    return `<section><h3>${echap(q.titre)}</h3><p class="compte">${cette.length + autres.length} sur ${tous.length}</p>`
+      + (cette.length ? `<ul>${cette.map(ligne).join('')}</ul>` : autres.length ? '' : '<p class="vide">Rien pour l’instant.</p>')
+      + (autres.length ? `<details><summary>Appris lors d’une autre nuit : ${autres.length}</summary><ul>${autres.map(ligne).join('')}</ul></details>` : '') + '</section>';
+  }).join('');
+  const total = indices.filter(i => ici.has(i.id) || avant.has(i.id)).length;
+  return `<div class="carte carnet" role="dialog" aria-modal="true" aria-label="Carnet d’enquête"><header><div><h2 tabindex="-1">Carnet d’enquête</h2><p>${total} indice${total > 1 ? 's' : ''} sur ${indices.length}</p></div><button class="voile" data-a="fermer">Fermer</button></header><main><div>${sections}</div></main></div>`;
+}
+
 let dernierEcran = '';
 function afficher({ roule = false } = {}) {
   const combat = etat && ['combat', 'defaite'].includes(etat.phase);
   const cle = ecran === 'accueil' ? 'accueil' + confirmer : combat ? 'duel' + etat.phase + etat.noeud : 'recit' + etat.noeud + etat.phase + etat.note?.type;
   jeu.className = ecran === 'accueil' ? 'accueil' : combat ? 'duel' : 'recit';
-  jeu.innerHTML = (ecran === 'accueil' ? accueil() : combat ? duel(roule) : recit()) + (carteOuverte ? carte() : '');
-  if (carteOuverte) { document.getElementById('ici')?.scrollIntoView({ block: 'center' }); jeu.querySelector('.carte h2').focus({ preventScroll: true }); }
+  jeu.innerHTML = (ecran === 'accueil' ? accueil() : combat ? duel(roule) : recit()) + (panneau === 'carte' ? carte() : panneau === 'carnet' ? carnetOuvert() : '');
+  if (panneau) { document.getElementById('ici')?.scrollIntoView({ block: 'center' }); jeu.querySelector('.carte h2').focus({ preventScroll: true }); }
   else if (cle !== dernierEcran) jeu.querySelector('h1,h2')?.focus({ preventScroll: true });
   dernierEcran = cle;
 }
@@ -126,12 +155,16 @@ function avancer(suivant) {
   if (suivant === etat) return;
   const avant = etat; etat = suivant;
   ecrire('quete.partie', etat);
+  for (const i of indicesDe(etat, scenario.enquete)) if (!carnet.indices.includes(i.id)) carnet.indices.push(i.id);
+  const fin = etat.phase === 'fin' && varianteDe(etat, scenario.enquete)?.fin;
+  if (fin && !carnet.fins.includes(fin)) carnet.fins.push(fin);
   if (!carnet.connus.includes(etat.noeud)) carnet.connus.push(etat.noeud);
   if (etat.phase === 'fin' && avant?.phase !== 'fin') carnet.quetes.push({ etapes: etat.trace.length, ...etat.stats, voies: [...new Set(etat.trace.map(id => N[id].voie).filter(Boolean))].join('') });
   ecrire('quete.carnet', carnet);
 }
 const anime = (sel, classe) => { const el = jeu.querySelector(sel); if (el) { el.classList.remove(classe); el.getBoundingClientRect(); el.classList.add(classe); } };
-const fermerCarte = () => { carteOuverte = false; afficher(); jeu.querySelector('[data-a=carte]')?.focus(); };
+const fermerPanneau = () => { const quel = panneau; panneau = null; afficher(); jeu.querySelector(`[data-a=${quel}]`)?.focus({ preventScroll: true }); };
+const ouvrir = quel => { panneau = quel; try { history.pushState({ panneau: 1 }, ''); } catch { /* cadre restreint */ } };
 
 const ACTIONS = {
   continuer() { ecran = 'jeu'; },
@@ -146,13 +179,14 @@ const ACTIONS = {
   echanger() { avancer(M.echanger(etat)); },
   relancer() { avancer(M.relancer(etat)); return { roule: true }; },
   reprendre() { avancer(M.reprendre(etat)); },
-  carte() { carteOuverte = true; try { history.pushState({ carte: 1 }, ''); } catch { /* cadre restreint */ } },
+  carte() { ouvrir('carte'); },
+  carnet() { ouvrir('carnet'); },
 };
 
 jeu.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const a = b.dataset.a;
-  if (a === 'fermer') { let retour = false; try { retour = !!history.state?.carte; } catch { /* idem */ } return retour ? history.back() : fermerCarte(); }
+  if (a === 'fermer') { let retour = false; try { retour = !!history.state?.panneau; } catch { /* idem */ } return retour ? history.back() : fermerPanneau(); }
   if (a === 'frapper') {
     const vieAvant = etat.heros.vie, mechant = etat.combat.vie;
     avancer(M.frapper(etat)); afficher({ roule: true });
@@ -162,18 +196,23 @@ jeu.addEventListener('click', e => {
   }
   afficher(ACTIONS[a](b.dataset.v) ?? {});
 });
-// Le bouton retour d'Android ferme la map au lieu de quitter le jeu
-addEventListener('popstate', () => { if (carteOuverte) fermerCarte(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && carteOuverte) jeu.querySelector('[data-a=fermer]').click(); });
+// Le bouton retour d'Android ferme la map ou le carnet au lieu de quitter le jeu
+addEventListener('popstate', () => { if (panneau) fermerPanneau(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && panneau) jeu.querySelector('[data-a=fermer]').click(); });
 let largeur = innerWidth;
-addEventListener('resize', () => { if (carteOuverte && innerWidth !== largeur) afficher(); largeur = innerWidth; });
+addEventListener('resize', () => { if (panneau && innerWidth !== largeur) afficher(); largeur = innerWidth; });
 
 // --- Démarrage
 try {
   [map, scenario] = await Promise.all(['map.json', 'textes.json'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
   N = M.indexer(map); univers = scenario.univers;
   const c = lire('quete.carnet');
-  if (Array.isArray(c?.connus) && Array.isArray(c?.quetes)) carnet = { connus: c.connus.filter(id => N[id]), quetes: c.quetes };
+  if (Array.isArray(c?.connus) && Array.isArray(c?.quetes)) {
+    const vus = new Set(c.connus), liste = (v, defaut) => Array.isArray(v) ? v : defaut;
+    // Avant le carnet d'enquête, seules les pages vues étaient notées : on en déduit les indices.
+    carnet = { connus: c.connus.filter(id => N[id]), quetes: c.quetes, fins: liste(c.fins, []),
+      indices: liste(c.indices, scenario.enquete.indices.filter(i => i.noeuds.some(id => vus.has(id))).map(i => i.id)) };
+  }
   const p = lire('quete.partie');
   if (p && M.estValide(N, p)) etat = p;
   else if (p) { avis = 'L’histoire a changé depuis ta dernière partie : il faut recommencer l’enquête.'; ecrire('quete.partie', null); }

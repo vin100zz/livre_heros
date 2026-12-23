@@ -12,6 +12,7 @@ Pour l'installer sur Android : ouvrir l'adresse dans Chrome, puis menu ⋮ et «
 
 ## Le jeu
 - 295 pages, trois voies (la crête, la forêt, les étangs), environ 50 étapes par partie.
+- Cinq fins, selon ce que tu as trouvé et fait, et un carnet d'enquête qui note les indices.
 - Des combats aux dés, des objets qui ouvrent des passages, une sauvegarde à chaque abri.
 - Aucune dépendance : HTML, CSS et JavaScript.
 

@@ -1,0 +1,22 @@
+{
+  "variantes": [
+    { "noeud": "F-1c", "cle": "piege", "si": { "indices": ["versions", "studio", "radio"] } },
+    { "noeud": "F-2c", "cle": "ferrand", "si": { "passe": ["C4-9e"] },
+      "fin": "Quarante fois", "raison": "Tu as montré à Ferrand ce qu'on lui cachait." },
+    { "noeud": "F-2c", "cle": "cendres", "si": { "passe": ["B4-10d"], "pieces": false },
+      "fin": "Les cendres", "raison": "Tu as éloigné Kessler sans l'arrêter, et tu n'avais aucune pièce à conviction." },
+    { "noeud": "F-2c", "cle": "nom", "si": { "marque": "M1" },
+      "fin": "À ton nom", "raison": "Tu avais donné ton nom au chauffeur." },
+    { "noeud": "F-2c", "cle": "pieces", "si": { "pieces": true },
+      "fin": "Pièces à conviction", "raison": "Tu rapportais au moins une pièce à conviction." },
+    { "noeud": "F-2c", "cle": "", "si": {},
+      "fin": "Parole contre parole", "raison": "Tu n'avais aucune pièce à conviction." }
+  ],
+  "echos": [
+    { "passe": ["A4-9b", "A4-9d"], "texte": "Tu demandes à Claire d'ouvrir le dossier à la page 40, et de la lire à voix haute. « Paul Brandt, trente-quatre ans. » Au col, quelqu'un écoute." },
+    { "passe": ["A4-9e"], "texte": "Au col, Brandt a allumé sa radio. On racontera qu'il est resté sur sa chaise pliante jusqu'au matin, sans donner un seul ordre." },
+    { "passe": ["B4-10b"], "texte": "Dans le parc, les hommes de Kessler enlèvent leurs vestes grises et les posent sur les bancs, l'une après l'autre." },
+    { "passe": ["B4-10d"], "texte": "Dans le parc, Kessler revient en courant, un bidon d'essence à la main. Ses propres hommes lui barrent la porte." },
+    { "passe": ["C4-9a", "C4-9d"], "texte": "Claire s'arrête sur une ligne : l'école. Elle coupe le micro. « Ce chiffre-là, on ne le lit pas à l'antenne. On va d'abord le dire à une famille. »" }
+  ]
+}

@@ -31,7 +31,7 @@ button[disabled]{cursor:default}
 .menu p{margin:0;color:#c5d0d9}
 
 /* Récit */
-.hud{flex:none;display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:calc(var(--sur) + 8px) 16px 8px}
+.hud{flex:none;display:grid;grid-template-columns:1fr auto auto auto;gap:4px 8px;align-items:center;padding:calc(var(--sur) + 8px) 16px 8px}
 .hud .chiffres{display:flex;justify-content:space-between;font-weight:600;font-size:16px}
 .barre{height:12px;border-radius:6px;background:#ffffff2e;overflow:hidden;margin-top:4px}.barre i{display:block;height:100%;background:#5cc27c;transition:width .35s}
 .icone{width:48px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center}
@@ -95,3 +95,17 @@ button[disabled]{cursor:default}
 @media(max-height:760px){.recit .scene{height:104px}}
 .fort small{display:block;font-size:15px;font-weight:500}.fort{line-height:1.2}
 .choix .fort:has(small){min-height:64px}
+
+/* Carnet d'enquête */
+.icone{position:relative}.point{position:absolute;top:7px;right:7px;width:11px;height:11px;border-radius:50%;background:#ffc861;box-shadow:0 0 0 2px var(--panel)}
+.note.indice{width:100%;justify-content:space-between;text-align:left;margin:4px 0 14px}.note.indice b{flex:none;text-decoration:underline;text-underline-offset:3px}
+.note.piece{background:light-dark(#ffe3a3,#5c4718);color:var(--encre)}
+.note.fin{display:block;margin:4px 0 14px}.note.fin p{margin:0;font-weight:500}.note.fin p:first-child{font-weight:700;font-size:19px}
+.carnet{background:var(--page)}.carnet main>div{max-width:600px;margin:auto;padding:4px 22px calc(28px + var(--sous))}
+.carnet h3{font:700 22px/1.2 Georgia,"Noto Serif",serif;margin:26px 0 0;text-wrap:balance}
+.compte{margin:4px 0 8px;color:var(--doux);font-size:15px}.carnet summary{min-height:48px;display:flex;align-items:center;gap:8px;color:var(--doux);font-size:16px;font-weight:600;cursor:pointer}.carnet summary::before{content:'+';font-size:22px}.carnet [open]>summary::before{content:'−'}.carnet summary::-webkit-details-marker{display:none}
+.carnet ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.carnet li{font:18px/1.5 Georgia,"Noto Serif",serif;padding:0 0 10px;border-bottom:1px solid light-dark(#17251f24,#eef3ea2e)}
+.carnet li.ancien{color:var(--doux)}.carnet li em{font:700 14px Roboto,"Segoe UI",system-ui,sans-serif;background:light-dark(#ffe3a3,#5c4718);color:var(--encre);padding:2px 8px;border-radius:8px}
+.vide{margin:0;color:var(--doux)}
+@media(max-width:400px){.hud{column-gap:6px}.hud .chiffres{font-size:15px}.icone{width:46px}}

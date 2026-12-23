@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as M from '../dist/moteur.js';
 import { REGLES } from '../dist/regles.js';
 import { texteDe, choixDe } from '../dist/textes.js';
+import { indicesDe, nouveauxIndices, varianteDe, completer } from '../dist/enquete.js';
 
 const map = JSON.parse(readFileSync(new URL('../dist/map.json', import.meta.url), 'utf8'));
 const N = M.indexer(map);
@@ -77,7 +78,8 @@ test('le récit écrit ne donne pas de genre au héros', () => {
   // Accords les plus courants : « tu es tombé », « tu te sens seul », « te voilà arrivée »
   const accord = /\b(?:tu (?:n'|t')?(?:es|étais|seras|restes|te sens) (?:\S+ )?(?:\S+(?:é|ée)|perdue?|venue?|partie?|surprise?|seule?|prête?|forte?|heureu(?:x|se))|te voil\S+ \S+ée?|(?:ne )?t['’](?:a|ont|as|avait|avaient|aurait|ai)(?: pas| jamais)? (?:vue?|\S+ée?|suivie?|reconnue?|surprise?|entendue?))(?=[\s.,;!?])/i;
   const invariable = /(?:parlé|laissé|donné|dit)$/i, fautes = []; // compléments indirects : pas d'accord
-  for (const [id, t] of Object.entries(scenario.noeuds)) for (const s of [t.texte, t.victoire ?? '', ...Object.values(t.choix ?? {})]) {
+  const variantes = scenario.enquete.variantes.filter(v => v.texte).map(v => [`${v.noeud}@${v.cle}`, v]);
+  for (const [id, t] of [...Object.entries(scenario.noeuds), ...variantes]) for (const s of [t.texte, t.victoire ?? '', ...Object.values(t.choix ?? {})]) {
     const m = s.replace(/’/g, "'").match(accord);
     if (m && !invariable.test(m[0])) fautes.push(`${id} : ${m[0]}`);
   }
@@ -89,4 +91,28 @@ test('tous les scripts de l\'appli ont une syntaxe valide', async () => {
   const { readdirSync } = await import('node:fs');
   const dossier = new URL('../app/', import.meta.url);
   for (const f of readdirSync(dossier).filter(f => f.endsWith('.js'))) execFileSync(process.execPath, ['--check', f], { cwd: dossier, stdio: 'pipe' });
+});
+
+const enquete = scenario.enquete;
+test('chaque partie terminée reçoit une fin complète, et les cinq fins existent', () => {
+  const vues = new Set();
+  for (let g = 0; g < 400; g++) {
+    const e = jouer(g), v = varianteDe(e, enquete);
+    assert.ok(v?.fin, `partie ${g} sans fin`); vues.add(v.fin);
+    const t = completer(v.texte ?? scenario.noeuds['F-2c'].texte, e, enquete);
+    assert.ok(!/[{}]|undefined/.test(t), `${v.fin} : texte à trous`);
+    if (v.cle === 'pieces') assert.ok(indicesDe(e, enquete).some(i => i.nom && t.includes(i.nom)));
+  }
+  assert.deepEqual([...vues].sort(), enquete.variantes.filter(v => v.fin).map(v => v.fin).sort());
+});
+test('un indice de combat attend la victoire et n\'est annoncé qu\'une fois', () => {
+  const e = { ...M.nouvelleQuete(N, map.depart), noeud: 'A1-9b', trace: ['P-1c', 'A1-9b'] };
+  for (const phase of ['rencontre', 'combat', 'defaite']) assert.equal(indicesDe({ ...e, phase }, enquete).length, 0);
+  assert.deepEqual(nouveauxIndices({ ...e, phase: 'recit' }, enquete).map(i => i.id), ['cle']);
+  assert.equal(nouveauxIndices({ ...e, phase: 'recit', noeud: 'C1-4e', trace: [...e.trace, 'C1-4e'] }, enquete).length, 0);
+});
+test('Claire sait que le message est faux seulement si le héros l\'a découvert', () => {
+  const e = { ...M.nouvelleQuete(N, map.depart), noeud: 'F-1c' };
+  assert.equal(varianteDe({ ...e, trace: ['P-1c', 'F-1c'] }, enquete), null);
+  assert.equal(varianteDe({ ...e, trace: ['P-1c', 'B3-7d', 'F-1c'] }, enquete).cle, 'piege');
 });
