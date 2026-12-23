@@ -1,0 +1,34 @@
+# Chambre 14
+
+Un livre dont vous êtes le héros, à jouer sur téléphone, même hors ligne.
+
+> Ta sœur a disparu. Tu as jusqu'à l'aube.
+
+**Jouer : https://vin100zz.github.io/livre_heros/**
+
+Pour l'installer sur Android : ouvrir l'adresse dans Chrome, puis menu ⋮ et « Ajouter à l'écran d'accueil ».
+
+**Attention, spoilers :** le dossier `scenario/` contient toute l'histoire, fin comprise.
+
+## Le jeu
+- 295 pages, trois voies (la crête, la forêt, les étangs), environ 50 étapes par partie.
+- Des combats aux dés, des objets qui ouvrent des passages, une sauvegarde à chaque abri.
+- Aucune dépendance : HTML, CSS et JavaScript.
+
+## Développer
+Il faut Node.js, sans rien installer d'autre.
+
+| Commande | Effet |
+|---|---|
+| `npm run jouer` | construit l'appli et la sert sur http://localhost:8080 |
+| `npm run tester` | construit l'appli et lance les tests |
+| `npm run construire` | construit l'appli dans `dist/` |
+
+| Dossier | Contenu |
+|---|---|
+| `map/` | le plan des pages et des liens (`plan.txt`), avec son vérificateur |
+| `scenario/` | les textes, un fichier par chapitre, et la bible (`univers.md`) |
+| `combat/` | les règles de combat et leur simulateur |
+| `app/` | l'interface, le moteur et les dessins |
+
+À chaque envoi sur `main`, GitHub lance les tests puis met le jeu en ligne.

@@ -1,0 +1,21 @@
+{
+  "titre": "Chambre 14",
+  "accroche": "Ta sœur a disparu. Tu as jusqu'à l'aube.",
+  "voies": {
+    "A": { "nom": "La crête", "vers": "la crête" },
+    "B": { "nom": "La forêt de Malval", "vers": "la forêt de Malval" },
+    "C": { "nom": "Les étangs", "vers": "les étangs" }
+  },
+  "objets": {
+    "P1": "le talkie-walkie", "P2": "la corde",
+    "A1": "le badge de la mine", "A2": "le plan des galeries", "A3": "la veste grise",
+    "B1": "la clé de la maison forestière", "B2": "la clé de la conduite", "B3": "le laissez-passer",
+    "C1": "la gaffe", "C2": "la lampe étanche", "C3": "les analyses de l'eau"
+  },
+  "marques": {
+    "M1": { "nom": "identité connue", "refus": "ils connaissent ton nom" },
+    "M2": { "nom": "sans téléphone", "refus": "tu n'as plus ton téléphone" }
+  },
+  "ennemis": { "1": "Guetteur", "2": "Agent de sécurité", "3": "Chef d'équipe" },
+  "defaite": "Tout devient noir. Quand tu rouvres les yeux, tu reconnais ton dernier abri. Quelqu'un t'a porté secours, puis a disparu."
+}

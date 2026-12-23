@@ -1,0 +1,10 @@
+# Fichiers produits par « npm run construire »
+dist/
+map/map.html
+combat/combat.html
+
+# Brouillons des scénarios précédents
+scenario/archives/
+
+node_modules/
+.claude/settings.local.json

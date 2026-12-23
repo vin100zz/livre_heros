@@ -1,0 +1,5049 @@
+{
+ "version": 1,
+ "depart": "P-1c",
+ "chapitres": [
+  {
+   "id": "P",
+   "voie": null,
+   "numero": null,
+   "rangs": 3,
+   "debut": 1
+  },
+  {
+   "id": "A1",
+   "voie": "A",
+   "numero": 1,
+   "rangs": 11,
+   "debut": 4
+  },
+  {
+   "id": "A2",
+   "voie": "A",
+   "numero": 2,
+   "rangs": 11,
+   "debut": 16
+  },
+  {
+   "id": "A3",
+   "voie": "A",
+   "numero": 3,
+   "rangs": 11,
+   "debut": 28
+  },
+  {
+   "id": "A4",
+   "voie": "A",
+   "numero": 4,
+   "rangs": 11,
+   "debut": 40
+  },
+  {
+   "id": "B1",
+   "voie": "B",
+   "numero": 1,
+   "rangs": 12,
+   "debut": 4
+  },
+  {
+   "id": "B2",
+   "voie": "B",
+   "numero": 2,
+   "rangs": 11,
+   "debut": 16
+  },
+  {
+   "id": "B3",
+   "voie": "B",
+   "numero": 3,
+   "rangs": 11,
+   "debut": 28
+  },
+  {
+   "id": "B4",
+   "voie": "B",
+   "numero": 4,
+   "rangs": 12,
+   "debut": 40
+  },
+  {
+   "id": "C1",
+   "voie": "C",
+   "numero": 1,
+   "rangs": 12,
+   "debut": 4
+  },
+  {
+   "id": "C2",
+   "voie": "C",
+   "numero": 2,
+   "rangs": 12,
+   "debut": 16
+  },
+  {
+   "id": "C3",
+   "voie": "C",
+   "numero": 3,
+   "rangs": 12,
+   "debut": 28
+  },
+  {
+   "id": "C4",
+   "voie": "C",
+   "numero": 4,
+   "rangs": 12,
+   "debut": 40
+  },
+  {
+   "id": "F",
+   "voie": null,
+   "numero": null,
+   "rangs": 2,
+   "debut": 52
+  }
+ ],
+ "noeuds": [
+  {
+   "id": "P-1c",
+   "voie": null,
+   "chapitre": "P",
+   "type": "depart",
+   "pos": {
+    "rang": 1,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "P-2b"
+    },
+    {
+     "vers": "P-2d"
+    }
+   ]
+  },
+  {
+   "id": "P-2b",
+   "voie": null,
+   "chapitre": "P",
+   "type": "bonus",
+   "effet": {
+    "objet": "P1"
+   },
+   "pos": {
+    "rang": 2,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "P-3c"
+    }
+   ]
+  },
+  {
+   "id": "P-2d",
+   "voie": null,
+   "chapitre": "P",
+   "type": "bonus",
+   "effet": {
+    "objet": "P2"
+   },
+   "pos": {
+    "rang": 2,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "P-3c"
+    }
+   ]
+  },
+  {
+   "id": "P-3c",
+   "voie": null,
+   "chapitre": "P",
+   "type": "etape",
+   "pos": {
+    "rang": 3,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A1-1c"
+    },
+    {
+     "vers": "B1-1c"
+    },
+    {
+     "vers": "C1-1c"
+    }
+   ]
+  },
+  {
+   "id": "A1-1c",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 4,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A1-2b"
+    },
+    {
+     "vers": "A1-2d"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "A1-2b",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 5,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A1-3b"
+    }
+   ]
+  },
+  {
+   "id": "A1-2d",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 5,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A1-3d"
+    }
+   ]
+  },
+  {
+   "id": "A1-3b",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 6,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A1-4b"
+    }
+   ]
+  },
+  {
+   "id": "A1-3d",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 6,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A1-4c"
+    },
+    {
+     "vers": "A1-4e",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "A1-4b",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 7,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A1-5b"
+    }
+   ]
+  },
+  {
+   "id": "A1-4c",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 7,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A1-5b"
+    }
+   ]
+  },
+  {
+   "id": "A1-4e",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 7,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "A1-5e"
+    }
+   ]
+  },
+  {
+   "id": "A1-5b",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 8,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A1-6a"
+    },
+    {
+     "vers": "A1-6c"
+    }
+   ]
+  },
+  {
+   "id": "A1-5e",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 8,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "A1-6d"
+    }
+   ]
+  },
+  {
+   "id": "A1-6a",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 9,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A1-7a"
+    }
+   ]
+  },
+  {
+   "id": "A1-6c",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 9,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A1-7c"
+    }
+   ]
+  },
+  {
+   "id": "A1-6d",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 9,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A1-7c"
+    }
+   ]
+  },
+  {
+   "id": "A1-7a",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "bonus",
+   "effet": {
+    "objet": "A1"
+   },
+   "pos": {
+    "rang": 10,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A1-8b"
+    }
+   ]
+  },
+  {
+   "id": "A1-7c",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 10,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A1-8b"
+    },
+    {
+     "vers": "A1-8d"
+    }
+   ]
+  },
+  {
+   "id": "A1-8b",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 11,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A1-9b"
+    }
+   ]
+  },
+  {
+   "id": "A1-8d",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 11,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A1-9d"
+    }
+   ]
+  },
+  {
+   "id": "A1-9b",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 12,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A1-10b"
+    }
+   ]
+  },
+  {
+   "id": "A1-9d",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 12,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A1-10d"
+    }
+   ]
+  },
+  {
+   "id": "A1-10b",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 13,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A2-1c"
+    }
+   ]
+  },
+  {
+   "id": "A1-10d",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 13,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A1-11c"
+    },
+    {
+     "vers": "A1-11e"
+    }
+   ]
+  },
+  {
+   "id": "A1-11c",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 14,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A2-1c"
+    }
+   ]
+  },
+  {
+   "id": "A1-11e",
+   "voie": "A",
+   "chapitre": "A1",
+   "type": "etape",
+   "pos": {
+    "rang": 14,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "B2-1c",
+     "passerelle": true
+    }
+   ]
+  },
+  {
+   "id": "A2-1c",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 16,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A2-2a"
+    },
+    {
+     "vers": "A2-2c"
+    },
+    {
+     "vers": "A2-2e",
+     "si": {
+      "objet": "P1"
+     }
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "A2-2a",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 17,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A2-3a"
+    }
+   ]
+  },
+  {
+   "id": "A2-2c",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 17,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A2-3b"
+    },
+    {
+     "vers": "A2-3d"
+    }
+   ]
+  },
+  {
+   "id": "A2-2e",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 17,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "A2-3d"
+    }
+   ]
+  },
+  {
+   "id": "A2-3a",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 18,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A2-4b"
+    }
+   ]
+  },
+  {
+   "id": "A2-3b",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 18,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A2-4b"
+    }
+   ]
+  },
+  {
+   "id": "A2-3d",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 18,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A2-4d"
+    }
+   ]
+  },
+  {
+   "id": "A2-4b",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 19,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A2-5b"
+    }
+   ]
+  },
+  {
+   "id": "A2-4d",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 19,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A2-5d"
+    }
+   ]
+  },
+  {
+   "id": "A2-5b",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 20,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A2-6a"
+    },
+    {
+     "vers": "A2-6c",
+     "si": {
+      "objet": "A1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A2-5d",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 20,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A2-6d"
+    },
+    {
+     "vers": "A2-6e",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "A2-6a",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 21,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A2-7b"
+    }
+   ]
+  },
+  {
+   "id": "A2-6c",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "bonus",
+   "effet": {
+    "objet": "A2"
+   },
+   "pos": {
+    "rang": 21,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A2-7b"
+    }
+   ]
+  },
+  {
+   "id": "A2-6d",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 21,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A2-7d"
+    }
+   ]
+  },
+  {
+   "id": "A2-6e",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 21,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "A2-7d"
+    }
+   ]
+  },
+  {
+   "id": "A2-7b",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 22,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A2-8b"
+    }
+   ]
+  },
+  {
+   "id": "A2-7d",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 22,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A2-8d"
+    }
+   ]
+  },
+  {
+   "id": "A2-8b",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 23,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A2-9a"
+    },
+    {
+     "vers": "A2-9c"
+    }
+   ]
+  },
+  {
+   "id": "A2-8d",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 23,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A2-9c"
+    },
+    {
+     "vers": "A2-9e"
+    }
+   ]
+  },
+  {
+   "id": "A2-9a",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 24,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A2-10b"
+    }
+   ]
+  },
+  {
+   "id": "A2-9c",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 24,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A2-10b"
+    }
+   ]
+  },
+  {
+   "id": "A2-9e",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 24,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "A2-10d"
+    }
+   ]
+  },
+  {
+   "id": "A2-10b",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 25,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A2-11c"
+    }
+   ]
+  },
+  {
+   "id": "A2-10d",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 25,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A3-1c"
+    }
+   ]
+  },
+  {
+   "id": "A2-11c",
+   "voie": "A",
+   "chapitre": "A2",
+   "type": "etape",
+   "pos": {
+    "rang": 26,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A3-1c"
+    }
+   ]
+  },
+  {
+   "id": "A3-1c",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 28,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A3-2b"
+    },
+    {
+     "vers": "A3-2d"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "A3-2b",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 29,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A3-3b"
+    }
+   ]
+  },
+  {
+   "id": "A3-2d",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 29,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A3-3d"
+    }
+   ]
+  },
+  {
+   "id": "A3-3b",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 30,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A3-4a",
+     "risque": "mort"
+    },
+    {
+     "vers": "A3-4b"
+    }
+   ]
+  },
+  {
+   "id": "A3-3d",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 30,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A3-4d"
+    }
+   ]
+  },
+  {
+   "id": "A3-4a",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "mort",
+   "pos": {
+    "rang": 31,
+    "col": 0
+   },
+   "liens": []
+  },
+  {
+   "id": "A3-4b",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 31,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A3-5b"
+    }
+   ]
+  },
+  {
+   "id": "A3-4d",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 31,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A3-5c"
+    },
+    {
+     "vers": "A3-5e"
+    }
+   ]
+  },
+  {
+   "id": "A3-5b",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 32,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A3-6b"
+    }
+   ]
+  },
+  {
+   "id": "A3-5c",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 32,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A3-6b"
+    }
+   ]
+  },
+  {
+   "id": "A3-5e",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 32,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "A3-6d"
+    }
+   ]
+  },
+  {
+   "id": "A3-6b",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 33,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A3-7a",
+     "risque": "malus"
+    },
+    {
+     "vers": "A3-7c"
+    }
+   ]
+  },
+  {
+   "id": "A3-6d",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "bonus",
+   "effet": {
+    "objet": "A3"
+   },
+   "pos": {
+    "rang": 33,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A3-7d"
+    }
+   ]
+  },
+  {
+   "id": "A3-7a",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 34,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A3-8b"
+    }
+   ]
+  },
+  {
+   "id": "A3-7c",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 34,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A3-8b"
+    }
+   ]
+  },
+  {
+   "id": "A3-7d",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 34,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A3-8d"
+    }
+   ]
+  },
+  {
+   "id": "A3-8b",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 35,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A3-9b"
+    }
+   ]
+  },
+  {
+   "id": "A3-8d",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 35,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A3-9d"
+    }
+   ]
+  },
+  {
+   "id": "A3-9b",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 36,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A3-10a"
+    },
+    {
+     "vers": "A3-10c",
+     "si": {
+      "objet": "A2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A3-9d",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 36,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A3-10d"
+    }
+   ]
+  },
+  {
+   "id": "A3-10a",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 37,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A3-11c"
+    }
+   ]
+  },
+  {
+   "id": "A3-10c",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 37,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A3-11c"
+    }
+   ]
+  },
+  {
+   "id": "A3-10d",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 37,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A4-1c"
+    }
+   ]
+  },
+  {
+   "id": "A3-11c",
+   "voie": "A",
+   "chapitre": "A3",
+   "type": "etape",
+   "pos": {
+    "rang": 38,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A4-1c"
+    }
+   ]
+  },
+  {
+   "id": "A4-1c",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 40,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A4-2b"
+    },
+    {
+     "vers": "A4-2d"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "A4-2b",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 41,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A4-3b"
+    }
+   ]
+  },
+  {
+   "id": "A4-2d",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 41,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A4-3d",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "A4-3b",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 42,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A4-4a"
+    },
+    {
+     "vers": "A4-4c"
+    }
+   ]
+  },
+  {
+   "id": "A4-3d",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 42,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A4-4c"
+    }
+   ]
+  },
+  {
+   "id": "A4-4a",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 43,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A4-5a"
+    }
+   ]
+  },
+  {
+   "id": "A4-4c",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 43,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A4-5c"
+    },
+    {
+     "vers": "A4-5e",
+     "si": {
+      "objet": "P2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A4-5a",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 44,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A4-6b"
+    }
+   ]
+  },
+  {
+   "id": "A4-5c",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 44,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A4-6b"
+    },
+    {
+     "vers": "A4-6d"
+    }
+   ]
+  },
+  {
+   "id": "A4-5e",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 44,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "A4-6d"
+    }
+   ]
+  },
+  {
+   "id": "A4-6b",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 45,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A4-7b"
+    }
+   ]
+  },
+  {
+   "id": "A4-6d",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 45,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A4-7d"
+    }
+   ]
+  },
+  {
+   "id": "A4-7b",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 46,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A4-8a"
+    },
+    {
+     "vers": "A4-8c"
+    }
+   ]
+  },
+  {
+   "id": "A4-7d",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 46,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A4-8d"
+    }
+   ]
+  },
+  {
+   "id": "A4-8a",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 47,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A4-9b"
+    }
+   ]
+  },
+  {
+   "id": "A4-8c",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 47,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A4-9b"
+    }
+   ]
+  },
+  {
+   "id": "A4-8d",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 47,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A4-9d"
+    },
+    {
+     "vers": "A4-9e",
+     "si": {
+      "objet": "A3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A4-9b",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "combat",
+   "niveau": 3,
+   "pos": {
+    "rang": 48,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "A4-10c"
+    }
+   ]
+  },
+  {
+   "id": "A4-9d",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "combat",
+   "niveau": 3,
+   "pos": {
+    "rang": 48,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "A4-10c"
+    }
+   ]
+  },
+  {
+   "id": "A4-9e",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 48,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "A4-10d"
+    }
+   ]
+  },
+  {
+   "id": "A4-10c",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 49,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "A4-11c"
+    }
+   ]
+  },
+  {
+   "id": "A4-10d",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 49,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "F-1c"
+    }
+   ]
+  },
+  {
+   "id": "A4-11c",
+   "voie": "A",
+   "chapitre": "A4",
+   "type": "etape",
+   "pos": {
+    "rang": 50,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "F-1c"
+    }
+   ]
+  },
+  {
+   "id": "B1-1c",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 4,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B1-2c"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "B1-2c",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 5,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B1-3b"
+    },
+    {
+     "vers": "B1-3d"
+    }
+   ]
+  },
+  {
+   "id": "B1-3b",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 6,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B1-4a"
+    },
+    {
+     "vers": "B1-4b"
+    }
+   ]
+  },
+  {
+   "id": "B1-3d",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 6,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B1-4d"
+    }
+   ]
+  },
+  {
+   "id": "B1-4a",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 7,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B1-5a"
+    }
+   ]
+  },
+  {
+   "id": "B1-4b",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 7,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B1-5b"
+    }
+   ]
+  },
+  {
+   "id": "B1-4d",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 7,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B1-5d"
+    }
+   ]
+  },
+  {
+   "id": "B1-5a",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 8,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B1-6b"
+    }
+   ]
+  },
+  {
+   "id": "B1-5b",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 8,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B1-6b"
+    }
+   ]
+  },
+  {
+   "id": "B1-5d",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 8,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B1-6d"
+    }
+   ]
+  },
+  {
+   "id": "B1-6b",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 9,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B1-7b"
+    },
+    {
+     "vers": "B1-7c"
+    }
+   ]
+  },
+  {
+   "id": "B1-6d",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "bonus",
+   "effet": {
+    "objet": "B1"
+   },
+   "pos": {
+    "rang": 9,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B1-7c"
+    },
+    {
+     "vers": "B1-7e",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "B1-7b",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 10,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B1-8b"
+    }
+   ]
+  },
+  {
+   "id": "B1-7c",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 10,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B1-8c"
+    }
+   ]
+  },
+  {
+   "id": "B1-7e",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "malus",
+   "effet": {
+    "marque": "M1"
+   },
+   "pos": {
+    "rang": 10,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "B1-8e"
+    }
+   ]
+  },
+  {
+   "id": "B1-8b",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 11,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B1-9b"
+    }
+   ]
+  },
+  {
+   "id": "B1-8c",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 11,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B1-9b"
+    },
+    {
+     "vers": "B1-9d"
+    }
+   ]
+  },
+  {
+   "id": "B1-8e",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "bonus",
+   "effet": {
+    "objet": "B2"
+   },
+   "pos": {
+    "rang": 11,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "B1-9d"
+    }
+   ]
+  },
+  {
+   "id": "B1-9b",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 12,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B1-10b"
+    }
+   ]
+  },
+  {
+   "id": "B1-9d",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 12,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B1-10d"
+    }
+   ]
+  },
+  {
+   "id": "B1-10b",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 13,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B1-12c"
+    }
+   ]
+  },
+  {
+   "id": "B1-10d",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 13,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B1-11c"
+    }
+   ]
+  },
+  {
+   "id": "B1-11c",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 14,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B1-12c"
+    }
+   ]
+  },
+  {
+   "id": "B1-12c",
+   "voie": "B",
+   "chapitre": "B1",
+   "type": "etape",
+   "pos": {
+    "rang": 15,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B2-1c"
+    }
+   ]
+  },
+  {
+   "id": "B2-1c",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 16,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B2-2b"
+    },
+    {
+     "vers": "B2-2d"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "B2-2b",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 17,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B2-3b"
+    }
+   ]
+  },
+  {
+   "id": "B2-2d",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 17,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B2-3d"
+    }
+   ]
+  },
+  {
+   "id": "B2-3b",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 18,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B2-4b"
+    }
+   ]
+  },
+  {
+   "id": "B2-3d",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 18,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B2-4d"
+    }
+   ]
+  },
+  {
+   "id": "B2-4b",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 19,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B2-5a"
+    },
+    {
+     "vers": "B2-5c"
+    }
+   ]
+  },
+  {
+   "id": "B2-4d",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 19,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B2-5c"
+    },
+    {
+     "vers": "B2-5e",
+     "risque": "mort"
+    }
+   ]
+  },
+  {
+   "id": "B2-5a",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 20,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B2-6a"
+    }
+   ]
+  },
+  {
+   "id": "B2-5c",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 20,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B2-6c"
+    }
+   ]
+  },
+  {
+   "id": "B2-5e",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "mort",
+   "pos": {
+    "rang": 20,
+    "col": 4
+   },
+   "liens": []
+  },
+  {
+   "id": "B2-6a",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 21,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B2-7b"
+    }
+   ]
+  },
+  {
+   "id": "B2-6c",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 21,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B2-7b"
+    },
+    {
+     "vers": "B2-7d",
+     "si": {
+      "objet": "B1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B2-7b",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 22,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B2-8b"
+    }
+   ]
+  },
+  {
+   "id": "B2-7d",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 22,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B2-8d"
+    }
+   ]
+  },
+  {
+   "id": "B2-8b",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 23,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B2-9a",
+     "risque": "malus"
+    },
+    {
+     "vers": "B2-9c"
+    }
+   ]
+  },
+  {
+   "id": "B2-8d",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 23,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B2-9d"
+    }
+   ]
+  },
+  {
+   "id": "B2-9a",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 24,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B2-10b"
+    }
+   ]
+  },
+  {
+   "id": "B2-9c",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 24,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B2-10b"
+    }
+   ]
+  },
+  {
+   "id": "B2-9d",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 24,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B2-10d"
+    }
+   ]
+  },
+  {
+   "id": "B2-10b",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 25,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B2-11c"
+    }
+   ]
+  },
+  {
+   "id": "B2-10d",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 25,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B3-1c"
+    }
+   ]
+  },
+  {
+   "id": "B2-11c",
+   "voie": "B",
+   "chapitre": "B2",
+   "type": "etape",
+   "pos": {
+    "rang": 26,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B3-1c"
+    }
+   ]
+  },
+  {
+   "id": "B3-1c",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 28,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B3-2b"
+    },
+    {
+     "vers": "B3-2d"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "B3-2b",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 29,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B3-3a"
+    },
+    {
+     "vers": "B3-3b",
+     "si": {
+      "sans": "M1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B3-2d",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 29,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B3-3d"
+    }
+   ]
+  },
+  {
+   "id": "B3-3a",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 30,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B3-4b"
+    }
+   ]
+  },
+  {
+   "id": "B3-3b",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 30,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B3-4b"
+    }
+   ]
+  },
+  {
+   "id": "B3-3d",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 30,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B3-4d"
+    }
+   ]
+  },
+  {
+   "id": "B3-4b",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 31,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B3-5b"
+    }
+   ]
+  },
+  {
+   "id": "B3-4d",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 31,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B3-5c"
+    },
+    {
+     "vers": "B3-5e",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "B3-5b",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 32,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B3-6b"
+    }
+   ]
+  },
+  {
+   "id": "B3-5c",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 32,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B3-6b"
+    }
+   ]
+  },
+  {
+   "id": "B3-5e",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 32,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "B3-6e"
+    }
+   ]
+  },
+  {
+   "id": "B3-6b",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 33,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B3-7b"
+    },
+    {
+     "vers": "B3-7c"
+    }
+   ]
+  },
+  {
+   "id": "B3-6e",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "bonus",
+   "effet": {
+    "objet": "B3"
+   },
+   "pos": {
+    "rang": 33,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "B3-7d"
+    }
+   ]
+  },
+  {
+   "id": "B3-7b",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 34,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B3-8a"
+    }
+   ]
+  },
+  {
+   "id": "B3-7c",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 34,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B3-8c"
+    }
+   ]
+  },
+  {
+   "id": "B3-7d",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 34,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B3-8c"
+    }
+   ]
+  },
+  {
+   "id": "B3-8a",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 35,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B3-9a"
+    }
+   ]
+  },
+  {
+   "id": "B3-8c",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 35,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B3-9c"
+    }
+   ]
+  },
+  {
+   "id": "B3-9a",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 36,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B3-10a",
+     "si": {
+      "objet": "B2"
+     }
+    },
+    {
+     "vers": "B3-10b"
+    }
+   ]
+  },
+  {
+   "id": "B3-9c",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 36,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B3-10b"
+    },
+    {
+     "vers": "B3-10d"
+    }
+   ]
+  },
+  {
+   "id": "B3-10a",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 37,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "A4-1c",
+     "passerelle": true
+    }
+   ]
+  },
+  {
+   "id": "B3-10b",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 37,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B3-11c"
+    }
+   ]
+  },
+  {
+   "id": "B3-10d",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 37,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B3-11d"
+    }
+   ]
+  },
+  {
+   "id": "B3-11c",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "etape",
+   "pos": {
+    "rang": 38,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B4-1c"
+    }
+   ]
+  },
+  {
+   "id": "B3-11d",
+   "voie": "B",
+   "chapitre": "B3",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 38,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B4-1c"
+    }
+   ]
+  },
+  {
+   "id": "B4-1c",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 40,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B4-2c"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "B4-2c",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 41,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B4-3b"
+    },
+    {
+     "vers": "B4-3d"
+    }
+   ]
+  },
+  {
+   "id": "B4-3b",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 42,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B4-4b"
+    }
+   ]
+  },
+  {
+   "id": "B4-3d",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 42,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B4-4d"
+    }
+   ]
+  },
+  {
+   "id": "B4-4b",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 43,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B4-5a"
+    },
+    {
+     "vers": "B4-5c"
+    }
+   ]
+  },
+  {
+   "id": "B4-4d",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 43,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B4-5c"
+    },
+    {
+     "vers": "B4-5e",
+     "si": {
+      "objet": "B3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B4-5a",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 44,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B4-6a"
+    }
+   ]
+  },
+  {
+   "id": "B4-5c",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 44,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B4-6c"
+    }
+   ]
+  },
+  {
+   "id": "B4-5e",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 44,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "B4-6e"
+    }
+   ]
+  },
+  {
+   "id": "B4-6a",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 45,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B4-7b"
+    }
+   ]
+  },
+  {
+   "id": "B4-6c",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 45,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B4-7b"
+    },
+    {
+     "vers": "B4-7d"
+    }
+   ]
+  },
+  {
+   "id": "B4-6e",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 45,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "B4-7d"
+    }
+   ]
+  },
+  {
+   "id": "B4-7b",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 46,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B4-8b"
+    }
+   ]
+  },
+  {
+   "id": "B4-7d",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 46,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B4-8d"
+    }
+   ]
+  },
+  {
+   "id": "B4-8b",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 47,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B4-9a",
+     "risque": "malus"
+    },
+    {
+     "vers": "B4-9c"
+    }
+   ]
+  },
+  {
+   "id": "B4-8d",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 47,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B4-9c"
+    }
+   ]
+  },
+  {
+   "id": "B4-9a",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 48,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B4-10b"
+    }
+   ]
+  },
+  {
+   "id": "B4-9c",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 48,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B4-10b"
+    },
+    {
+     "vers": "B4-10d",
+     "si": {
+      "objet": "P1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B4-10b",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "combat",
+   "niveau": 3,
+   "pos": {
+    "rang": 49,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "B4-11c"
+    }
+   ]
+  },
+  {
+   "id": "B4-10d",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 49,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "B4-12c"
+    }
+   ]
+  },
+  {
+   "id": "B4-11c",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 50,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "B4-12c"
+    }
+   ]
+  },
+  {
+   "id": "B4-12c",
+   "voie": "B",
+   "chapitre": "B4",
+   "type": "etape",
+   "pos": {
+    "rang": 51,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "F-1c"
+    }
+   ]
+  },
+  {
+   "id": "C1-1c",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 4,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C1-2b"
+    },
+    {
+     "vers": "C1-2d"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "C1-2b",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 5,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C1-3b"
+    }
+   ]
+  },
+  {
+   "id": "C1-2d",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 5,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C1-3d"
+    }
+   ]
+  },
+  {
+   "id": "C1-3b",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 6,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C1-4a",
+     "risque": "malus"
+    },
+    {
+     "vers": "C1-4c"
+    }
+   ]
+  },
+  {
+   "id": "C1-3d",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 6,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C1-4c"
+    },
+    {
+     "vers": "C1-4e"
+    }
+   ]
+  },
+  {
+   "id": "C1-4a",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 7,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C1-5a"
+    }
+   ]
+  },
+  {
+   "id": "C1-4c",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 7,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C1-5c"
+    }
+   ]
+  },
+  {
+   "id": "C1-4e",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 7,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C1-5e"
+    }
+   ]
+  },
+  {
+   "id": "C1-5a",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "bonus",
+   "effet": {
+    "objet": "C1"
+   },
+   "pos": {
+    "rang": 8,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C1-6b"
+    }
+   ]
+  },
+  {
+   "id": "C1-5c",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 8,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C1-6b"
+    },
+    {
+     "vers": "C1-6d"
+    }
+   ]
+  },
+  {
+   "id": "C1-5e",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 8,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C1-6d"
+    }
+   ]
+  },
+  {
+   "id": "C1-6b",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 9,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C1-7b"
+    }
+   ]
+  },
+  {
+   "id": "C1-6d",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 9,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C1-7d"
+    }
+   ]
+  },
+  {
+   "id": "C1-7b",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 10,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C1-8a"
+    },
+    {
+     "vers": "C1-8b",
+     "si": {
+      "objet": "P1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C1-7d",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 10,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C1-8d"
+    }
+   ]
+  },
+  {
+   "id": "C1-8a",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 11,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C1-9b"
+    }
+   ]
+  },
+  {
+   "id": "C1-8b",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 11,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C1-9b"
+    }
+   ]
+  },
+  {
+   "id": "C1-8d",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 11,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C1-9d"
+    }
+   ]
+  },
+  {
+   "id": "C1-9b",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 12,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C1-10b"
+    }
+   ]
+  },
+  {
+   "id": "C1-9d",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 12,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C1-10d"
+    }
+   ]
+  },
+  {
+   "id": "C1-10b",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 13,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C1-11b"
+    }
+   ]
+  },
+  {
+   "id": "C1-10d",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 13,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C1-12c"
+    }
+   ]
+  },
+  {
+   "id": "C1-11b",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 14,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C1-12c"
+    }
+   ]
+  },
+  {
+   "id": "C1-12c",
+   "voie": "C",
+   "chapitre": "C1",
+   "type": "etape",
+   "pos": {
+    "rang": 15,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C2-1c"
+    }
+   ]
+  },
+  {
+   "id": "C2-1c",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 16,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C2-2c"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "C2-2c",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 17,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C2-3b"
+    },
+    {
+     "vers": "C2-3d"
+    }
+   ]
+  },
+  {
+   "id": "C2-3b",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 18,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C2-4b"
+    }
+   ]
+  },
+  {
+   "id": "C2-3d",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 18,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C2-4d"
+    }
+   ]
+  },
+  {
+   "id": "C2-4b",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 19,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C2-5a",
+     "risque": "malus"
+    },
+    {
+     "vers": "C2-5b"
+    },
+    {
+     "vers": "C2-5c",
+     "si": {
+      "objet": "C1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2-4d",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 19,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C2-5d"
+    },
+    {
+     "vers": "C2-5e",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "C2-5a",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "malus",
+   "effet": {
+    "marque": "M2"
+   },
+   "pos": {
+    "rang": 20,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C2-6a"
+    }
+   ]
+  },
+  {
+   "id": "C2-5b",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 20,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C2-6b"
+    }
+   ]
+  },
+  {
+   "id": "C2-5c",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 20,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C2-6b"
+    }
+   ]
+  },
+  {
+   "id": "C2-5d",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 20,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C2-6d"
+    }
+   ]
+  },
+  {
+   "id": "C2-5e",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 20,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C2-6d"
+    }
+   ]
+  },
+  {
+   "id": "C2-6a",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "bonus",
+   "effet": {
+    "objet": "C2"
+   },
+   "pos": {
+    "rang": 21,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C2-7b"
+    }
+   ]
+  },
+  {
+   "id": "C2-6b",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 21,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C2-7b"
+    }
+   ]
+  },
+  {
+   "id": "C2-6d",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 21,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C2-7d"
+    }
+   ]
+  },
+  {
+   "id": "C2-7b",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 22,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C2-8a"
+    },
+    {
+     "vers": "C2-8c"
+    }
+   ]
+  },
+  {
+   "id": "C2-7d",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 22,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C2-8c"
+    },
+    {
+     "vers": "C2-8e"
+    }
+   ]
+  },
+  {
+   "id": "C2-8a",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 23,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C2-9a"
+    }
+   ]
+  },
+  {
+   "id": "C2-8c",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 23,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C2-9c"
+    }
+   ]
+  },
+  {
+   "id": "C2-8e",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 23,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C2-9e"
+    }
+   ]
+  },
+  {
+   "id": "C2-9a",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 24,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C2-10a"
+    },
+    {
+     "vers": "C2-10b"
+    }
+   ]
+  },
+  {
+   "id": "C2-9c",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 24,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C2-10b"
+    }
+   ]
+  },
+  {
+   "id": "C2-9e",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "bonus",
+   "effet": {
+    "objet": "C3"
+   },
+   "pos": {
+    "rang": 24,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C2-10d"
+    }
+   ]
+  },
+  {
+   "id": "C2-10a",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 25,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "B3-1c",
+     "passerelle": true
+    }
+   ]
+  },
+  {
+   "id": "C2-10b",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 25,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C2-11c"
+    }
+   ]
+  },
+  {
+   "id": "C2-10d",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 25,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C2-11c"
+    }
+   ]
+  },
+  {
+   "id": "C2-11c",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 26,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C2-12c"
+    }
+   ]
+  },
+  {
+   "id": "C2-12c",
+   "voie": "C",
+   "chapitre": "C2",
+   "type": "etape",
+   "pos": {
+    "rang": 27,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C3-1c"
+    }
+   ]
+  },
+  {
+   "id": "C3-1c",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 28,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C3-2b"
+    },
+    {
+     "vers": "C3-2d"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "C3-2b",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 29,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C3-3b"
+    }
+   ]
+  },
+  {
+   "id": "C3-2d",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 29,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C3-3d"
+    }
+   ]
+  },
+  {
+   "id": "C3-3b",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 30,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C3-4a"
+    },
+    {
+     "vers": "C3-4b",
+     "si": {
+      "sans": "M2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C3-3d",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 30,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C3-4d"
+    },
+    {
+     "vers": "C3-4e",
+     "si": {
+      "objet": "C2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C3-4a",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 31,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C3-5b"
+    }
+   ]
+  },
+  {
+   "id": "C3-4b",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 31,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C3-5b"
+    }
+   ]
+  },
+  {
+   "id": "C3-4d",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 31,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C3-5d"
+    }
+   ]
+  },
+  {
+   "id": "C3-4e",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 31,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C3-5d"
+    }
+   ]
+  },
+  {
+   "id": "C3-5b",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 32,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C3-6b"
+    }
+   ]
+  },
+  {
+   "id": "C3-5d",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 32,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C3-6c"
+    },
+    {
+     "vers": "C3-6e",
+     "risque": "mort"
+    }
+   ]
+  },
+  {
+   "id": "C3-6b",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 33,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C3-7b"
+    }
+   ]
+  },
+  {
+   "id": "C3-6c",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 33,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C3-7b"
+    },
+    {
+     "vers": "C3-7d"
+    }
+   ]
+  },
+  {
+   "id": "C3-6e",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "mort",
+   "pos": {
+    "rang": 33,
+    "col": 4
+   },
+   "liens": []
+  },
+  {
+   "id": "C3-7b",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 34,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C3-8a"
+    },
+    {
+     "vers": "C3-8c"
+    }
+   ]
+  },
+  {
+   "id": "C3-7d",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 34,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C3-8c"
+    },
+    {
+     "vers": "C3-8e",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "C3-8a",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 35,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C3-9a"
+    }
+   ]
+  },
+  {
+   "id": "C3-8c",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 35,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C3-9c"
+    }
+   ]
+  },
+  {
+   "id": "C3-8e",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 35,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C3-9e"
+    }
+   ]
+  },
+  {
+   "id": "C3-9a",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 36,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C3-10b"
+    }
+   ]
+  },
+  {
+   "id": "C3-9c",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 36,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C3-10b"
+    },
+    {
+     "vers": "C3-10d"
+    }
+   ]
+  },
+  {
+   "id": "C3-9e",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "bonus",
+   "effet": {
+    "force": 1
+   },
+   "pos": {
+    "rang": 36,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C3-10d"
+    }
+   ]
+  },
+  {
+   "id": "C3-10b",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 37,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C3-12c"
+    }
+   ]
+  },
+  {
+   "id": "C3-10d",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 37,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C3-11d"
+    }
+   ]
+  },
+  {
+   "id": "C3-11d",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 38,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C3-12c"
+    }
+   ]
+  },
+  {
+   "id": "C3-12c",
+   "voie": "C",
+   "chapitre": "C3",
+   "type": "etape",
+   "pos": {
+    "rang": 39,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C4-1c"
+    }
+   ]
+  },
+  {
+   "id": "C4-1c",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 40,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C4-2c"
+    }
+   ],
+   "sauvegarde": true
+  },
+  {
+   "id": "C4-2c",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 41,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C4-3b"
+    },
+    {
+     "vers": "C4-3d",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "C4-3b",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 42,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C4-4b"
+    }
+   ]
+  },
+  {
+   "id": "C4-3d",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 42,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C4-4d"
+    }
+   ]
+  },
+  {
+   "id": "C4-4b",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "combat",
+   "niveau": 1,
+   "pos": {
+    "rang": 43,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C4-5b"
+    }
+   ]
+  },
+  {
+   "id": "C4-4d",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 43,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C4-5d"
+    }
+   ]
+  },
+  {
+   "id": "C4-5b",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 44,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C4-6a"
+    },
+    {
+     "vers": "C4-6c"
+    }
+   ]
+  },
+  {
+   "id": "C4-5d",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 44,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C4-6c"
+    },
+    {
+     "vers": "C4-6e",
+     "si": {
+      "objet": "P2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C4-6a",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 45,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C4-7b"
+    }
+   ]
+  },
+  {
+   "id": "C4-6c",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 45,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "C4-7b"
+    },
+    {
+     "vers": "C4-7d"
+    }
+   ]
+  },
+  {
+   "id": "C4-6e",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 45,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C4-7d"
+    }
+   ]
+  },
+  {
+   "id": "C4-7b",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 46,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C4-8b"
+    }
+   ]
+  },
+  {
+   "id": "C4-7d",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 46,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C4-8d"
+    }
+   ]
+  },
+  {
+   "id": "C4-8b",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 47,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C4-9a"
+    },
+    {
+     "vers": "C4-9b",
+     "risque": "malus"
+    }
+   ]
+  },
+  {
+   "id": "C4-8d",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 47,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C4-9d"
+    },
+    {
+     "vers": "C4-9e",
+     "si": {
+      "objet": "C3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C4-9a",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "combat",
+   "niveau": 3,
+   "pos": {
+    "rang": 48,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C4-10a"
+    }
+   ]
+  },
+  {
+   "id": "C4-9b",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "malus",
+   "effet": {
+    "vie": -1
+   },
+   "pos": {
+    "rang": 48,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C4-10b"
+    }
+   ]
+  },
+  {
+   "id": "C4-9d",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "combat",
+   "niveau": 3,
+   "pos": {
+    "rang": 48,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C4-10d"
+    }
+   ]
+  },
+  {
+   "id": "C4-9e",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 48,
+    "col": 4
+   },
+   "liens": [
+    {
+     "vers": "C4-10d"
+    }
+   ]
+  },
+  {
+   "id": "C4-10a",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "bonus",
+   "effet": {
+    "vie": 1
+   },
+   "pos": {
+    "rang": 49,
+    "col": 0
+   },
+   "liens": [
+    {
+     "vers": "C4-11b"
+    }
+   ]
+  },
+  {
+   "id": "C4-10b",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "combat",
+   "niveau": 2,
+   "pos": {
+    "rang": 49,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C4-11b"
+    }
+   ]
+  },
+  {
+   "id": "C4-10d",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 49,
+    "col": 3
+   },
+   "liens": [
+    {
+     "vers": "C4-12c"
+    }
+   ]
+  },
+  {
+   "id": "C4-11b",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 50,
+    "col": 1
+   },
+   "liens": [
+    {
+     "vers": "C4-12c"
+    }
+   ]
+  },
+  {
+   "id": "C4-12c",
+   "voie": "C",
+   "chapitre": "C4",
+   "type": "etape",
+   "pos": {
+    "rang": 51,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "F-1c"
+    }
+   ]
+  },
+  {
+   "id": "F-1c",
+   "voie": null,
+   "chapitre": "F",
+   "type": "etape",
+   "pos": {
+    "rang": 52,
+    "col": 2
+   },
+   "liens": [
+    {
+     "vers": "F-2c"
+    }
+   ]
+  },
+  {
+   "id": "F-2c",
+   "voie": null,
+   "chapitre": "F",
+   "type": "arrivee",
+   "pos": {
+    "rang": 53,
+    "col": 2
+   },
+   "liens": []
+  }
+ ]
+}

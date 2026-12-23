@@ -1,0 +1,193 @@
+# PLAN DE LA MAP  (source à modifier à la main, puis : node map/generer.mjs)
+#
+# Une ligne = une rangée de la map. Les noeuds d'une rangée sont séparés par « | ».
+#   4b combat2 > 5a 5c?A1      noeud rangée 4, colonne b (a à e, de gauche à droite)
+#
+# Type du noeud (rien = étape simple) :
+#   combat1 combat2 combat3    combat, du plus facile au plus dur
+#   +vie  +force  +objet:A1    bonus
+#   -vie  -marque:M1           malus (une marque ferme une option plus loin)
+#   mort                       fin de partie
+#
+# Liens :
+#   5c?A1    seulement si on possède l'objet A1
+#   5c?!M1   seulement si on ne porte PAS la marque M1
+#   5e!      danger mortel : le texte devra prévenir le joueur
+#   >>       début du chapitre suivant de la même voie
+#   >>B      passerelle : début du chapitre suivant de la voie B
+#
+# L'identifiant d'un noeud est chapitre + position : A1-4b. Déplacer un noeud change donc son id.
+
+== P Prologue
+1c > 2b 2d
+2b +objet:P1 > 3c | 2d +objet:P2 > 3c
+3c > >>A >>B >>C
+
+# ---------------------------------------------------------------- Voie A : la plus violente
+== A1
+1c > 2b 2d
+2b combat1 > 3b | 2d > 3d
+3b +vie > 4b | 3d > 4c 4e
+4b > 5b | 4c > 5b | 4e -vie > 5e
+5b > 6a 6c | 5e +force > 6d
+6a combat1 > 7a | 6c > 7c | 6d > 7c
+7a +objet:A1 > 8b | 7c > 8b 8d
+8b > 9b | 8d combat1 > 9d
+9b combat2 > 10b | 9d > 10d
+10b +vie > >> | 10d > 11c 11e
+11c > >> | 11e > >>B
+
+== A2
+1c > 2a 2c 2e?P1
+2a combat1 > 3a | 2c > 3b 3d | 2e +vie > 3d
+3a +vie > 4b | 3b > 4b | 3d > 4d
+4b combat2 > 5b | 4d combat1 > 5d
+5b > 6a 6c?A1 | 5d > 6d 6e
+6a > 7b | 6c +objet:A2 > 7b | 6d combat1 > 7d | 6e -vie > 7d
+7b > 8b | 7d > 8d
+8b > 9a 9c | 8d > 9c 9e
+9a combat2 > 10b | 9c > 10b | 9e > 10d
+10b +vie > 11c | 10d > >>
+11c > >>
+
+== A3
+1c > 2b 2d
+2b > 3b | 2d combat2 > 3d
+3b > 4a! 4b | 3d +vie > 4d
+4a mort | 4b > 5b | 4d > 5c 5e
+5b combat1 > 6b | 5c > 6b | 5e combat2 > 6d
+6b > 7a 7c | 6d +objet:A3 > 7d
+7a -vie > 8b | 7c combat2 > 8b | 7d > 8d
+8b > 9b | 8d > 9d
+9b > 10a 10c?A2 | 9d > 10d
+10a combat2 > 11c | 10c +force > 11c | 10d > >>
+11c > >>
+
+== A4
+1c > 2b 2d
+2b combat1 > 3b | 2d > 3d
+3b > 4a 4c | 3d -vie > 4c
+4a > 5a | 4c > 5c 5e?P2
+5a +vie > 6b | 5c combat2 > 6b 6d | 5e > 6d
+6b > 7b | 6d > 7d
+7b > 8a 8c | 7d combat2 > 8d
+8a +vie > 9b | 8c +force > 9b | 8d > 9d 9e?A3
+9b combat3 > 10c | 9d combat3 > 10c | 9e > 10d
+10c +vie > 11c | 10d > >>
+11c > >>
+
+# ---------------------------------------------------------------- Voie B : l'équilibre, au centre des passerelles
+== B1
+1c > 2c
+2c > 3b 3d
+3b > 4a 4b | 3d > 4d
+4a combat1 > 5a | 4b > 5b | 4d > 5d
+5a +vie > 6b | 5b > 6b | 5d combat1 > 6d
+6b > 7b 7c | 6d +objet:B1 > 7c 7e
+7b combat1 > 8b | 7c > 8c | 7e -marque:M1 > 8e
+8b +vie > 9b | 8c > 9b 9d | 8e +objet:B2 > 9d
+9b > 10b | 9d > 10d
+10b > 12c | 10d combat1 > 11c
+11c +vie > 12c
+12c > >>
+
+== B2
+1c > 2b 2d
+2b > 3b | 2d combat1 > 3d
+3b > 4b | 3d +vie > 4d
+4b > 5a 5c | 4d > 5c 5e!
+5a combat2 > 6a | 5c > 6c | 5e mort
+6a +force > 7b | 6c > 7b 7d?B1
+7b > 8b | 7d +vie > 8d
+8b > 9a 9c | 8d > 9d
+9a -vie > 10b | 9c combat1 > 10b | 9d > 10d
+10b > 11c | 10d combat1 > >>
+11c > >>
+
+== B3
+1c > 2b 2d
+2b > 3a 3b?!M1 | 2d > 3d
+3a combat2 > 4b | 3b +vie > 4b | 3d > 4d
+4b > 5b | 4d > 5c 5e
+5b > 6b | 5c combat1 > 6b | 5e -vie > 6e
+6b > 7b 7c | 6e +objet:B3 > 7d
+7b > 8a | 7c combat1 > 8c | 7d > 8c
+8a > 9a | 8c +vie > 9c
+9a combat1 > 10a?B2 10b | 9c > 10b 10d
+10a > >>A | 10b > 11c | 10d combat2 > 11d
+11c > >> | 11d +force > >>
+
+== B4
+1c > 2c
+2c > 3b 3d
+3b > 4b | 3d combat2 > 4d
+4b > 5a 5c | 4d +vie > 5c 5e?B3
+5a combat1 > 6a | 5c > 6c | 5e > 6e
+6a +force > 7b | 6c > 7b 7d | 6e +vie > 7d
+7b > 8b | 7d combat1 > 8d
+8b > 9a 9c | 8d > 9c
+9a -vie > 10b | 9c combat2 > 10b 10d?P1
+10b combat3 > 11c | 10d > 12c
+11c +vie > 12c
+12c > >>
+
+# ---------------------------------------------------------------- Voie C : plus longue, moins de combats, plus de pièges
+== C1
+1c > 2b 2d
+2b > 3b | 2d > 3d
+3b > 4a 4c | 3d > 4c 4e
+4a -vie > 5a | 4c > 5c | 4e combat1 > 5e
+5a +objet:C1 > 6b | 5c > 6b 6d | 5e +vie > 6d
+6b combat1 > 7b | 6d > 7d
+7b > 8a 8b?P1 | 7d > 8d
+8a > 9b | 8b +force > 9b | 8d > 9d
+9b > 10b | 9d combat1 > 10d
+10b > 11b | 10d +vie > 12c
+11b > 12c
+12c > >>
+
+== C2
+1c > 2c
+2c > 3b 3d
+3b > 4b | 3d > 4d
+4b > 5a 5b 5c?C1 | 4d > 5d 5e
+5a -marque:M2 > 6a | 5b > 6b | 5c +force > 6b | 5d combat1 > 6d | 5e -vie > 6d
+6a +objet:C2 > 7b | 6b > 7b | 6d > 7d
+7b > 8a 8c | 7d > 8c 8e
+8a > 9a | 8c > 9c | 8e combat1 > 9e
+9a > 10a 10b | 9c > 10b | 9e +objet:C3 > 10d
+10a > >>B | 10b > 11c | 10d > 11c
+11c > 12c
+12c > >>
+
+== C3
+1c > 2b 2d
+2b > 3b | 2d > 3d
+3b > 4a 4b?!M2 | 3d > 4d 4e?C2
+4a combat1 > 5b | 4b +vie > 5b | 4d > 5d | 4e +force > 5d
+5b > 6b | 5d > 6c 6e!
+6b > 7b | 6c > 7b 7d | 6e mort
+7b > 8a 8c | 7d > 8c 8e
+8a combat2 > 9a | 8c > 9c | 8e -vie > 9e
+9a +vie > 10b | 9c > 10b 10d | 9e +force > 10d
+10b > 12c | 10d combat1 > 11d
+11d +vie > 12c
+12c > >>
+
+== C4
+1c > 2c
+2c > 3b 3d
+3b > 4b | 3d -vie > 4d
+4b combat1 > 5b | 4d > 5d
+5b > 6a 6c | 5d > 6c 6e?P2
+6a > 7b | 6c > 7b 7d | 6e +vie > 7d
+7b > 8b | 7d > 8d
+8b > 9a 9b | 8d > 9d 9e?C3
+9a combat3 > 10a | 9b -vie > 10b | 9d combat3 > 10d | 9e > 10d
+10a +vie > 11b | 10b combat2 > 11b | 10d > 12c
+11b > 12c
+12c > >>
+
+== F Final
+1c > 2c
+2c > fin

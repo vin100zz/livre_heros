@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combat aux dés</title>
+<meta name="claude:search" content="Prototype jouable du combat d'un livre dont vous êtes le héros. L'ennemi annonce son attaque, on lance trois dés, on en place un en attaque et un en défense. Écran de téléphone rouge sombre avec silhouette ennemie. Jeu de dés, dice combat, gamebook.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--ciel:light-dark(#f0a58c,#5a1f1b);--ciel2:light-dark(#f8d9c9,#8c3a2c);--sol:#4a1613;--encre:light-dark(#2b0f0c,#fbeee6);
+--panel:light-dark(#17382f,#0c1513);--clair:#f3f6ec;--sombre:#17382f;--rouge:#b3261e;--vert:#1f7a3d;--de:#fffef9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--clair);font:500 17px/1.35 "Alegreya Sans","Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid #ff9fd4;outline-offset:2px}
+h1{font-size:18px;margin:0;font-weight:800}
+.reglage{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:space-between;padding:8px 16px}
+.seg{display:flex;gap:4px;align-items:center}
+.seg button{background:#ffffff1f;border-radius:8px;min-width:44px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--clair);color:var(--sombre)}
+.scene{flex:1 1 300px;min-height:250px;position:relative;background:linear-gradient(var(--ciel),var(--ciel2));color:var(--encre);overflow:hidden}
+.scene svg{position:absolute;inset:0;overflow:visible;width:100%;height:100%}
+.ennemi{position:relative;display:flex;justify-content:space-between;gap:16px;padding:14px 16px;font-weight:700}
+.ennemi>div:first-child{flex:1;max-width:240px}
+.annonce{text-align:right;line-height:1.05}.annonce b{display:block;font-size:52px;font-weight:800;line-height:.95}
+.barre{height:14px;border-radius:7px;background:#0000004d;overflow:hidden;margin-top:4px}
+.barre i{display:block;height:100%;background:var(--rouge);transition:width .35s}
+.heros .barre{background:#ffffff2e}.heros .barre i{background:#5cc27c}
+.jeu{width:100%;max-width:560px;margin:auto;padding:12px 16px 18px;flex:none}
+.heros{display:flex;gap:16px;align-items:end;font-weight:700}.heros>div:first-child{flex:1}
+.cases{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px;align-items:center;margin:14px 0 10px}
+.case{border:2px dashed #ffffff80;border-radius:14px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;width:100%}
+.case.plein{border-style:solid;background:#ffffff1a}
+.des{display:flex;justify-content:center;gap:16px;min-height:76px}
+.de{width:76px;height:76px;padding:0;background:var(--de);border-radius:16px;box-shadow:0 5px 0 #b9bcae}
+.de:active{transform:translateY(3px);box-shadow:0 2px 0 #b9bcae}
+.de[disabled]{opacity:.22;cursor:default}
+.de svg,.case svg{display:block;width:100%;height:100%}.case span svg{width:62px;height:62px;background:var(--de);border-radius:13px}
+#prevision{min-height:48px;margin:0 0 8px;text-align:center;display:grid;align-content:center}
+.actions{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:16px}
+.actions button{border-radius:12px;min-height:56px;font-weight:700;background:#ffffff1f;padding:4px 10px}
+.actions .fort{background:var(--clair);color:var(--sombre);font-size:20px;font-weight:800}
+.actions button[disabled]{opacity:.4;cursor:default}
+#fin{text-align:center;min-height:340px;display:flex;flex-direction:column;justify-content:center}#fin h2{font-size:36px;line-height:1.05;margin:0 0 8px}#fin p{margin:0 0 4px}
+details{margin-top:12px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details ul{margin:0;padding-left:20px}
+[hidden]{display:none!important}
+@keyframes choc{25%{transform:translateX(-9px)}60%{transform:translateX(7px)}}
+@keyframes roule{from{transform:rotate(-70deg) scale(.6)}}
+.choc{animation:choc .3s}.roule{animation:roule .28s ease-out}
+@media(prefers-reduced-motion:reduce){.choc,.roule{animation:none}.barre i{transition:none}}
+</style>
+</head>
+<body>
+<header class="reglage">
+<h1>Banc d'essai</h1>
+<div class="seg" id="niveaux" role="group" aria-label="Niveau de l'ennemi"></div>
+<div class="seg" role="group" aria-label="Force du héros"><button id="moins" aria-label="Moins de force">−</button><span id="force"></span><button id="plus" aria-label="Plus de force">+</button></div>
+</header>
+<section class="scene" aria-label="Ennemi">
+<svg viewBox="0 0 448 380" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<circle cx="330" cy="150" r="58" fill="#fff" opacity=".35"/>
+<path d="M-400 290 -120 215 40 270 150 205 300 265 420 200 560 250 850 190V400H-400Z" fill="#b3483a" opacity=".45"/>
+<path d="M-400 335Q224 285 850 335V400H-400Z" fill="var(--sol)"/>
+<g id="monstre"><ellipse cx="224" cy="352" rx="96" ry="12" fill="#240907"/>
+<path d="M224 118C190 118 176 146 176 176 146 190 128 230 122 350H326C320 230 302 190 272 176 272 146 258 118 224 118Z" fill="#1f0b0c"/>
+<path d="M224 118C258 118 272 146 272 176 302 190 320 230 326 350H262C268 260 262 200 244 176 252 150 244 128 224 118Z" fill="#3a1614"/>
+<path d="M196 176Q224 214 252 176 248 142 224 140 200 142 196 176Z" fill="#0b0304"/>
+<path d="M206 168 220 173 207 176ZM242 168 228 173 241 176Z" fill="#ffd9b0"/>
+<g id="cornes" fill="#1f0b0c"><path d="M188 140C164 128 158 102 166 84 172 106 186 116 202 122Z"/><path d="M260 140C284 128 290 102 282 84 276 106 262 116 246 122Z"/></g>
+<path id="lame" d="M330 352 318 150 330 118 342 150ZM306 262H354V272H306Z" fill="#f3e3d3"/></g>
+</svg>
+<div class="ennemi">
+<div><span id="nomEnnemi"></span><div class="barre"><i id="barreE"></i></div><span id="vieE"></span></div>
+<div class="annonce">Attaque annoncée<b id="annonce"></b></div>
+</div>
+</section>
+<main class="jeu">
+<div class="heros"><div><span id="vieH"></span><div class="barre"><i id="barreH"></i></div></div><span id="forceH"></span></div>
+<div id="tour">
+<div class="cases"><button class="case" id="c0"></button><button id="echange" aria-label="Échanger attaque et défense"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><button class="case" id="c1"></button></div>
+<p id="prevision" aria-live="polite"></p>
+<div class="des" id="des"></div>
+<div class="actions"><button id="relancer"></button><button class="fort" id="valider">Frapper</button></div>
+</div>
+<div id="fin" hidden><h2 id="titreFin"></h2><p id="texteFin"></p><div class="actions"><button id="neuf">Vie au maximum</button><button class="fort" id="suite"></button></div></div>
+<details><summary>Règles du combat</summary><ul>
+<li>L'ennemi annonce son attaque. Tu lances 3 dés, tu en places 2, le dernier est perdu.</li>
+<li>Dégâts infligés : dé d'attaque + force − armure.</li>
+<li>Dégâts subis : attaque annoncée − dé de défense.</li>
+<li>Deux dés identiques placés : <span id="rDouble"></span> dégâts en plus.</li>
+<li>Tu frappes le premier : un ennemi vaincu ne riposte pas.</li>
+<li>Une relance des 3 dés par combat. Ta vie ne remonte pas entre deux combats.</li>
+<li>Défaite : retour à la dernière sauvegarde, avec au moins <span id="rRepos"></span> de vie.</li>
+</ul></details>
+</main>
+<script>
+{
+/*REGLES*/
+const $ = id => document.getElementById(id);
+let niveau = 2, heros = nouveauHeros(), combat, des, places, tours, message;
+heros.force = 1;
+
+const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const face = v => `<svg viewBox="0 0 60 60" aria-hidden="true">${POINTS[v].map(p => `<circle cx="${15 + p % 3 * 15}" cy="${15 + Math.floor(p / 3) * 15}" r="5.4" fill="#17251f"/>`).join('')}</svg>`;
+const anime = (el, c) => { el.classList.remove(c); el.getBoundingClientRect(); el.classList.add(c); };
+
+function commencer() {
+  combat = nouveauCombat(niveau); tours = 0; message = '';
+  $('tour').hidden = false; $('fin').hidden = true; tirerDes();
+}
+function tirerDes() { des = lancer(); places = [null, null]; afficher(true); }
+
+function afficher(roule) {
+  const e = REGLES.ennemis[niveau];
+  $('niveaux').innerHTML = [1, 2, 3].map(n => `<button data-niveau="${n}" aria-pressed="${n === niveau}" aria-label="Niveau ${n}">${n}</button>`).join('');
+  $('force').textContent = 'Force ' + heros.force; $('forceH').textContent = 'Force ' + heros.force;
+  $('nomEnnemi').textContent = 'Ennemi de niveau ' + niveau;
+  $('vieE').textContent = `Vie ${combat.vie} sur ${e.vie}, armure ${combat.armure}`;
+  $('barreE').style.width = 100 * combat.vie / e.vie + '%';
+  $('annonce').textContent = combat.vie ? combat.annonce : '–';
+  $('vieH').textContent = `Ta vie : ${heros.vie} sur ${REGLES.vieMax}`;
+  $('barreH').style.width = 100 * heros.vie / REGLES.vieMax + '%';
+  const s = .72 + niveau * .08;
+  $('monstre').setAttribute('transform', `translate(${224 * (1 - s)} ${352 * (1 - s)}) scale(${s})`);
+  $('cornes').style.display = niveau > 1 ? '' : 'none'; $('lame').style.display = niveau > 2 ? '' : 'none';
+  $('monstre').style.opacity = combat.vie ? 1 : .25;
+
+  ['Attaque', 'Défense'].forEach((nom, i) => {
+    const v = places[i] === null ? null : des[places[i]], c = $('c' + i);
+    c.className = 'case' + (v ? ' plein' : '');
+    c.innerHTML = v ? `<span>${face(v)}</span>${nom}` : nom;
+    c.setAttribute('aria-label', v ? `${nom} : ${v}. Toucher pour retirer` : `${nom} : vide`);
+  });
+  $('des').innerHTML = des.map((v, i) => `<button class="de${roule ? ' roule' : ''}" data-de="${i}" aria-label="Dé ${v}" ${places.includes(i) ? 'disabled' : ''}>${face(v)}</button>`).join('');
+  const pret = places.every(p => p !== null);
+  if (pret) {
+    const p = prevoir(heros.force, combat, des[places[0]], des[places[1]]), mort = p.inflige >= combat.vie;
+    $('prevision').innerHTML = `<b>Tu infliges ${p.inflige}${p.double ? ' (double !)' : ''}, ${mort ? 'coup fatal' : 'tu subis ' + p.subit}</b>`;
+  } else $('prevision').innerHTML = message || (places[0] === null ? "Touche un dé pour l'attaque" : 'Puis un dé pour la défense');
+  $('valider').disabled = !pret; $('echange').style.visibility = places.some(p => p !== null) ? '' : 'hidden';
+  $('relancer').disabled = !combat.relances; $('relancer').textContent = combat.relances ? 'Relancer les dés' : 'Relance utilisée';
+}
+
+function valider() {
+  const t = jouerTour(heros, combat, des[places[0]], des[places[1]]);
+  heros = t.heros; combat = t.combat; tours++;
+  message = `Tour ${tours} : ${t.bilan.inflige} infligés, ${t.bilan.subit} subis.<br>À toi : un dé pour l'attaque, un pour la défense`;
+  if (t.bilan.inflige) anime($('monstre').ownerSVGElement, 'choc');
+  if (t.bilan.subit) anime(document.querySelector('.heros'), 'choc');
+  if (!t.issue) return tirerDes();
+  afficher(); $('tour').hidden = true; $('fin').hidden = false;
+  const g = t.issue === 'victoire', s = tours > 1 ? 's' : '';
+  $('titreFin').textContent = g ? 'Victoire' : 'Défaite';
+  $('texteFin').textContent = g ? `Gagné en ${tours} tour${s}. Il te reste ${heros.vie} de vie pour la suite.` : `Tombé en ${tours} tour${s}. Tu reprends à la dernière sauvegarde avec ${REGLES.repos} de vie.`;
+  $('suite').textContent = g ? 'Combat suivant' : 'Reprendre';
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.niveau) { niveau = +b.dataset.niveau; heros.vie = REGLES.vieMax; commencer(); }
+  else if (b.dataset.de) { const i = places.indexOf(null); if (i >= 0) { places[i] = +b.dataset.de; message = ''; afficher(); } }
+  else if (b.id === 'c0' || b.id === 'c1') { places[+b.id[1]] = null; afficher(); }
+  else if (b.id === 'echange') { places.reverse(); afficher(); }
+  else if (b.id === 'relancer') { combat = { ...combat, relances: combat.relances - 1 }; message = ''; tirerDes(); }
+  else if (b.id === 'valider') valider();
+  else if (b.id === 'moins' || b.id === 'plus') { heros.force = Math.max(0, Math.min(5, heros.force + (b.id === 'plus' ? 1 : -1))); afficher(); }
+  else if (b.id === 'neuf') { heros.vie = REGLES.vieMax; commencer(); }
+  else if (b.id === 'suite') { if (!heros.vie) heros = seReposer(heros); commencer(); }
+});
+$('rDouble').textContent = REGLES.bonusDouble; $('rRepos').textContent = REGLES.repos;
+commencer();
+}
+</script>
+</body>
+</html>

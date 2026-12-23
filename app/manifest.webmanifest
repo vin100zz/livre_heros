@@ -1,0 +1,18 @@
+{
+  "name": "Chambre 14",
+  "short_name": "Chambre 14",
+  "description": "Ta sœur a disparu. Tu as jusqu'à l'aube. Un livre-jeu jouable hors ligne.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15222f",
+  "theme_color": "#15222f",
+  "categories": ["games", "books"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

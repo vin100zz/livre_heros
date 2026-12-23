@@ -1,0 +1,192 @@
+import * as M from './moteur.js';
+import { REGLES, prevoir } from './regles.js';
+import { texteDe, choixDe, lieuDe, sansArticle, majuscule } from './textes.js';
+import { sceneDe, sceneCombat, sceneAccueil } from './scene.js';
+import { dessinerCarte } from './carte.js';
+
+const jeu = document.getElementById('jeu');
+const echap = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// Texte du scénario : *italique* et **gras**
+const mis = s => echap(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+// Stockage local, qui peut être refusé (navigation privée) : le jeu marche quand même.
+const lire = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
+const ecrire = (cle, v) => { try { v === null ? localStorage.removeItem(cle) : localStorage.setItem(cle, JSON.stringify(v)); } catch { /* sans sauvegarde */ } };
+
+let map, N, scenario, univers, etat = null, ecran = 'accueil', confirmer = false, carteOuverte = false, avis = '', horsLigne = false;
+let carnet = { connus: [], quetes: [] };
+
+// --- Écrans
+function accueil() {
+  const enCours = etat && !['fin', 'mort'].includes(etat.phase);
+  const record = carnet.quetes.length ? `${pluriel(carnet.quetes.length, 'enquête')} bouclée${carnet.quetes.length > 1 ? 's' : ''}. ` : '';
+  const decouverte = carnet.connus.length ? `${pluriel(carnet.connus.length, 'lieu').replace('lieus', 'lieux')} découverts sur ${map.noeuds.length}.` : univers.accroche;
+  return `<div class="scene vN">${sceneAccueil()}<h1 tabindex="-1">${univers.titre}</h1></div><div class="menu">`
+    + (avis ? `<p role="status">${avis}</p>` : '')
+    + (confirmer ? `<p>Ton enquête en cours, à l'étape ${etat.trace.length}, sera effacée.</p><button class="fort" data-a="nouvelle">Effacer et recommencer</button><button class="voile" data-a="annuler">Garder mon enquête</button>`
+      : enCours ? `<button class="fort" data-a="continuer">Continuer, étape ${etat.trace.length}</button><button class="voile" data-a="demander">Nouvelle enquête</button>`
+      : '<button class="fort" data-a="nouvelle">Commencer l’enquête</button>')
+    + `<p>${record}${decouverte}${horsLigne ? ' Prêt à jouer hors ligne.' : ''}</p></div>`;
+}
+
+const vie = v => `<div class="barre"><i style="width:${100 * v / REGLES.vieMax}%"></i></div>`;
+function hud() {
+  const h = etat.heros;
+  const poche = [...h.objets.map(o => sansArticle(univers.objets[o])), ...h.marques.map(m => univers.marques[m].nom)].join(', ');
+  return `<header class="hud"><div><div class="chiffres"><span>Vie ${h.vie} sur ${REGLES.vieMax}</span><span>Force ${h.force}</span></div>${vie(h.vie)}</div>`
+    + '<button class="icone" data-a="carte" aria-label="Voir la map"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg></button>'
+    + '<button class="icone" data-a="accueil" aria-label="Retour à l\'accueil"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>'
+    + (poche ? `<p class="poche">${majuscule(poche)}</p>` : '') + '</header>';
+}
+
+function note() {
+  const n = etat.note; if (!n) return '';
+  const signe = v => (v > 0 ? '+' : '−') + Math.abs(v);
+  const [classe, t] = {
+    sauvegarde: ['', 'Abri atteint, partie sauvegardée' + (n.vie > 0 ? `, tu récupères ${n.vie} de vie` : '')],
+    retour: ['', `Tu reviens à toi avec ${etat.heros.vie} de vie`],
+    victoire: ['bon', `Victoire en ${pluriel(n.tours, 'tour')}`],
+    bonus: ['bon', n.objet ? `Tu emportes ${univers.objets[n.objet]}` : n.force ? `${signe(n.force)} en force` : n.vie ? `${signe(n.vie)} de vie` : 'Ta vie est déjà au maximum'],
+    malus: ['mauvais', n.marque ? `Désormais : ${univers.marques[n.marque].nom}` : n.vie ? `${signe(n.vie)} de vie` : 'Tu tiens à peine debout'],
+  }[n.type];
+  return `<p class="note ${classe}" role="status">${t}</p>`;
+}
+
+function recit() {
+  const n = N[etat.noeud], t = texteDe(n, scenario), vaincu = etat.note?.type === 'victoire';
+  const lieu = `${lieuDe(n, univers)}, étape ${etat.trace.length}`;
+  let titre = t.titre, prose = t.texte, bas;
+  if (vaincu) { titre = 'La voie est libre'; prose = t.victoire; }
+  if (etat.phase === 'rencontre') {
+    bas = `<button class="fort" data-a="engager">Combattre<br><small>${echap(t.ennemi)}, niveau ${n.niveau}</small></button>`;
+  } else if (etat.phase === 'mort') {
+    bas = '<button class="fort" data-a="nouvelle">Nouvelle enquête</button><button class="voile" data-a="accueil">Accueil</button>';
+  } else if (etat.phase === 'fin') {
+    const voies = [...new Set(etat.trace.map(id => N[id].voie).filter(Boolean))].map(v => univers.voies[v].vers).join(', puis ');
+    prose += `\n${etat.trace.length} étapes par ${voies}, ${pluriel(etat.stats.combats, 'combat')} et ${pluriel(etat.stats.defaites, 'défaite')}.`;
+    bas = '<button class="fort" data-a="nouvelle">Tenter une autre voie</button><button class="voile" data-a="accueil">Accueil</button>';
+  } else {
+    const choix = M.choixPossibles(N, etat);
+    bas = choix.map((c, i) => {
+      const l = choixDe(n, choix, i, scenario);
+      return choix.length === 1 ? `<button class="fort" data-a="aller" data-v="${c.vers}">${echap(l.titre)}</button>`
+        : `<button class="option${l.danger ? ' danger' : ''}" data-a="aller" data-v="${c.vers}" ${c.ouvert ? '' : 'disabled'}><b>${echap(l.titre)}</b>${l.indice ? `<span>${echap(l.indice)}</span>` : ''}</button>`;
+    }).join('');
+  }
+  const paragraphes = prose.split(/\n+/).map(p => `<p class="prose">${mis(p)}</p>`).join('');
+  return `${hud()}<div class="scene v${n.voie ?? 'N'}">${etat.phase === 'rencontre' ? sceneCombat(n.id, n.niveau) : sceneDe(n)}</div>`
+    + `<main class="texte"><div class="entre"><p class="lieu">${lieu}</p><h2 tabindex="-1">${echap(titre)}</h2>${note()}${paragraphes}<p class="lieu">${t.provisoire ? 'Texte provisoire, page' : 'Page'} ${n.id}</p></div></main>`
+    + `<nav class="choix" aria-label="Tes choix"><div>${bas}</div></nav>`;
+}
+
+const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const face = v => `<svg viewBox="0 0 60 60" aria-hidden="true">${POINTS[v].map(p => `<circle cx="${15 + p % 3 * 15}" cy="${15 + Math.floor(p / 3) * 15}" r="5.4" fill="#17251f"/>`).join('')}</svg>`;
+
+function duel(roule) {
+  const c = etat.combat, h = etat.heros, e = REGLES.ennemis[c.niveau], perdu = etat.phase === 'defaite';
+  const pret = !c.places.includes(null);
+  let prev;
+  if (pret) {
+    const p = prevoir(h.force, c, c.des[c.places[0]], c.des[c.places[1]]);
+    prev = `<b>Tu infliges ${p.inflige}${p.double ? ' (double !)' : ''}, ${p.inflige >= c.vie ? 'coup fatal' : 'tu subis ' + p.subit}</b>`;
+  } else if (c.places[0] === null && c.places[1] === null && c.bilan) prev = `<span>Tour ${c.tours} : ${c.bilan.inflige} infligés, ${c.bilan.subit} subis.<br>Place un dé en attaque, un en défense</span>`;
+  else prev = c.places[0] === null ? "Touche un dé pour l'attaque" : 'Puis un dé pour la défense';
+  const cases = ['Attaque', 'Défense'].map((nom, i) => {
+    const v = c.places[i] === null ? 0 : c.des[c.places[i]];
+    return `<button class="case${v ? ' plein' : ''}" data-a="retirer" data-v="${i}" aria-label="${nom} : ${v ? v + ', toucher pour retirer' : 'vide'}">${v ? face(v) : ''}${nom}</button>`;
+  });
+  return `<div class="scene combat">${sceneCombat(etat.noeud, c.niveau, true)}<div class="ennemi"><div>${echap(texteDe(N[etat.noeud], scenario).ennemi)}<div class="barre"><i style="width:${100 * c.vie / e.vie}%"></i></div>Vie ${c.vie} sur ${e.vie}, armure ${c.armure}</div>`
+    + `<div class="annonce">${perdu ? '' : `Attaque annoncée<b>${c.annonce}</b>`}</div></div></div><main class="plateau">`
+    + `<div class="heros"><div>Ta vie : ${h.vie} sur ${REGLES.vieMax}${vie(h.vie)}</div><span>Force ${h.force}</span></div>`
+    + (perdu ? `<h2 tabindex="-1" style="font-size:34px;margin:28px 0 8px;text-align:center">Tu tombes</h2><p style="text-align:center;margin:0 0 20px">${univers.defaite} Tu repars avec au moins ${REGLES.repos} de vie, sans tes dernières trouvailles.</p><button class="fort" style="width:100%" data-a="reprendre">Reprendre au dernier abri</button>`
+      : `<div class="cases">${cases[0]}<button data-a="echanger" aria-label="Échanger attaque et défense" ${c.places.every(p => p === null) ? 'style="visibility:hidden"' : ''}><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>${cases[1]}</div>`
+      + `<p class="prevision" aria-live="polite">${prev}</p><div class="des">${c.des.map((v, i) => `<button class="de${roule ? ' roule' : ''}" data-a="placer" data-v="${i}" aria-label="Dé ${v}" ${c.places.includes(i) ? 'disabled' : ''}>${face(v)}</button>`).join('')}</div>`
+      + `<div class="actions"><button class="voile" data-a="relancer" ${c.relances ? '' : 'disabled'}>${c.relances ? 'Relancer les dés' : 'Relance utilisée'}</button><button class="fort" data-a="frapper" ${pret ? '' : 'disabled'}>Frapper</button></div>`)
+    + '</main>';
+}
+
+function carte() {
+  return `<div class="carte" role="dialog" aria-modal="true" aria-label="Map"><header><div><h2 tabindex="-1">Ton chemin</h2><p>Étape ${etat.trace.length} sur une cinquantaine</p></div><button class="voile" data-a="fermer">Fermer</button></header><main>${dessinerCarte(map, N, univers, etat, new Set(carnet.connus), Math.min(innerWidth, 560))}</main></div>`;
+}
+
+let dernierEcran = '';
+function afficher({ roule = false } = {}) {
+  const combat = etat && ['combat', 'defaite'].includes(etat.phase);
+  const cle = ecran === 'accueil' ? 'accueil' + confirmer : combat ? 'duel' + etat.phase + etat.noeud : 'recit' + etat.noeud + etat.phase + etat.note?.type;
+  jeu.className = ecran === 'accueil' ? 'accueil' : combat ? 'duel' : 'recit';
+  jeu.innerHTML = (ecran === 'accueil' ? accueil() : combat ? duel(roule) : recit()) + (carteOuverte ? carte() : '');
+  if (carteOuverte) { document.getElementById('ici')?.scrollIntoView({ block: 'center' }); jeu.querySelector('.carte h2').focus({ preventScroll: true }); }
+  else if (cle !== dernierEcran) jeu.querySelector('h1,h2')?.focus({ preventScroll: true });
+  dernierEcran = cle;
+}
+
+// --- Actions
+function avancer(suivant) {
+  if (suivant === etat) return;
+  const avant = etat; etat = suivant;
+  ecrire('quete.partie', etat);
+  if (!carnet.connus.includes(etat.noeud)) carnet.connus.push(etat.noeud);
+  if (etat.phase === 'fin' && avant?.phase !== 'fin') carnet.quetes.push({ etapes: etat.trace.length, ...etat.stats, voies: [...new Set(etat.trace.map(id => N[id].voie).filter(Boolean))].join('') });
+  ecrire('quete.carnet', carnet);
+}
+const anime = (sel, classe) => { const el = jeu.querySelector(sel); if (el) { el.classList.remove(classe); el.getBoundingClientRect(); el.classList.add(classe); } };
+const fermerCarte = () => { carteOuverte = false; afficher(); jeu.querySelector('[data-a=carte]')?.focus(); };
+
+const ACTIONS = {
+  continuer() { ecran = 'jeu'; },
+  demander() { confirmer = true; },
+  annuler() { confirmer = false; },
+  nouvelle() { confirmer = false; avis = ''; ecran = 'jeu'; avancer(M.nouvelleQuete(N, map.depart)); },
+  accueil() { ecran = 'accueil'; confirmer = false; },
+  aller(v) { avancer(M.choisir(N, etat, v)); },
+  engager() { avancer(M.engager(N, etat)); return { roule: true }; },
+  placer(v) { avancer(M.placer(etat, +v)); },
+  retirer(v) { avancer(M.retirer(etat, +v)); },
+  echanger() { avancer(M.echanger(etat)); },
+  relancer() { avancer(M.relancer(etat)); return { roule: true }; },
+  reprendre() { avancer(M.reprendre(etat)); },
+  carte() { carteOuverte = true; try { history.pushState({ carte: 1 }, ''); } catch { /* cadre restreint */ } },
+};
+
+jeu.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a;
+  if (a === 'fermer') { let retour = false; try { retour = !!history.state?.carte; } catch { /* idem */ } return retour ? history.back() : fermerCarte(); }
+  if (a === 'frapper') {
+    const vieAvant = etat.heros.vie, mechant = etat.combat.vie;
+    avancer(M.frapper(etat)); afficher({ roule: true });
+    if (etat.heros.vie < vieAvant) { anime('.heros', 'choc'); navigator.vibrate?.(60); }
+    if (etat.combat && etat.combat.vie < mechant) anime('.scene>svg', 'choc');
+    return;
+  }
+  afficher(ACTIONS[a](b.dataset.v) ?? {});
+});
+// Le bouton retour d'Android ferme la map au lieu de quitter le jeu
+addEventListener('popstate', () => { if (carteOuverte) fermerCarte(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && carteOuverte) jeu.querySelector('[data-a=fermer]').click(); });
+let largeur = innerWidth;
+addEventListener('resize', () => { if (carteOuverte && innerWidth !== largeur) afficher(); largeur = innerWidth; });
+
+// --- Démarrage
+try {
+  [map, scenario] = await Promise.all(['map.json', 'textes.json'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
+  N = M.indexer(map); univers = scenario.univers;
+  const c = lire('quete.carnet');
+  if (Array.isArray(c?.connus) && Array.isArray(c?.quetes)) carnet = { connus: c.connus.filter(id => N[id]), quetes: c.quetes };
+  const p = lire('quete.partie');
+  if (p && M.estValide(N, p)) etat = p;
+  else if (p) { avis = 'L’histoire a changé depuis ta dernière partie : il faut recommencer l’enquête.'; ecrire('quete.partie', null); }
+  afficher();
+} catch {
+  jeu.innerHTML = '<p class="attente">Le jeu n\'a pas pu se charger. Vérifie ta connexion, puis rouvre la page.</p>';
+}
+
+try {
+  if ('serviceWorker' in navigator) {
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    horsLigne = true;
+    if (ecran === 'accueil' && map) afficher();
+  }
+} catch { /* aperçu sans service worker : le jeu marche, mais seulement en ligne */ }

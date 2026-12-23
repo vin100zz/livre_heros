@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map de la quête</title>
+<meta name="claude:search" content="Carte verticale d'un livre dont vous êtes le héros : trois voies, douze chapitres, combats, bonus, malus et passerelles. On la fait défiler, on touche un nœud pour voir ses choix et on tire un parcours complet au hasard. Graphe narratif, arbre de choix, gamebook map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffef9,#14201d);--ink:light-dark(#17251f,#eef3ea);--mute:light-dark(#52635a,#a6b8ad);
+--panel:light-dark(#17382f,#0c1513);--pink:#f3f6ec;--line:light-dark(#76877d,#6d8278);
+--A:light-dark(#f8d9c9,#4a2a20);--B:light-dark(#d5e8c4,#25412a);--C:light-dark(#cfe0f1,#213a52);--N:light-dark(#eeeadb,#24312d);
+--etape:light-dark(#fffef9,#dfe8dc);--combat:#b3261e;--bonus:#1f7a3d;--malus:#a34d00;--trace:light-dark(#c2127a,#ff7cc4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Alegreya Sans","Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header,footer{background:var(--panel);color:var(--pink);padding:10px 16px;flex:none}
+h1{font-size:26px;line-height:1.05;font-weight:800;margin:2px 0 10px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible,g[tabindex]:focus-visible{outline:3px solid var(--trace);outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:560px}
+nav button{background:#ffffff1f;border-radius:8px;font-weight:700}
+nav button[aria-pressed=true]{background:var(--pink);color:#17382f}
+main{flex:1;overflow:auto;overscroll-behavior:contain}
+svg{display:block;margin:auto}
+footer>div{max-width:760px;margin:auto}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.bar p{margin:0;line-height:1.3}
+.go{background:var(--pink);color:#17382f;border-radius:8px;padding:0 16px;font-weight:700;flex:none}
+#fiche{max-height:44vh;overflow:auto;border-bottom:1px solid #ffffff33;margin-bottom:10px;padding-bottom:10px}
+#fiche h2{font-size:22px;line-height:1.15;margin:0}
+#fiche h3{font-size:16px;margin:10px 0 4px}
+#fiche p{margin:2px 0}
+.top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.liens{display:flex;flex-wrap:wrap;gap:6px}
+.liens button{background:#ffffff1f;border-radius:8px;padding:6px 12px;text-align:left;line-height:1.25}
+.lien{fill:none;stroke:var(--line);stroke-width:1.8}
+.verrou{stroke-dasharray:5 4}.danger{stroke:var(--combat);stroke-dasharray:2 4}
+.pass{stroke:var(--ink);stroke-width:2.4}
+.trace{stroke:var(--trace);stroke-width:5;stroke-dasharray:none}
+.n{cursor:pointer}.n>circle{stroke:var(--ink);stroke-width:1.8;fill:var(--etape)}
+.combat>circle{fill:var(--combat)}.bonus>circle{fill:var(--bonus)}.malus>circle{fill:var(--malus)}
+.mort>circle{fill:var(--bg);stroke:var(--combat);stroke-dasharray:4 3}
+.depart>circle,.arrivee>circle{fill:var(--ink)}
+.n.sur>circle{stroke:var(--trace);stroke-width:4}
+.n.choisi>circle:first-child{stroke:var(--trace);stroke-width:7}
+.g{stroke:#fff;stroke-width:2.4;stroke-linecap:round;fill:none}.mort .g{stroke:light-dark(#b3261e,#ff8a80);stroke-width:3}
+.etape .g{stroke:#17251f}.depart .g,.arrivee .g{stroke:var(--bg)}
+text{fill:var(--ink);font:700 14px "Alegreya Sans","Segoe UI",Roboto,sans-serif}
+.lab{paint-order:stroke;stroke-width:4px;stroke-linejoin:round}
+.titre{font-size:19px;font-weight:800}.sous{font-weight:500}
+.mini .titre{font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>Map de la quête</h1>
+<nav id="vues" aria-label="Partie affichée"></nav>
+</header>
+<main id="cadre"></main>
+<footer><div>
+<div id="fiche" hidden></div>
+<div class="bar"><p id="bilan" aria-live="polite"></p><button class="go" id="tirer">Autre parcours</button></div>
+</div></footer>
+<script>
+{
+const MAP = /*MAP*/null;
+const N = Object.fromEntries(MAP.noeuds.map(n => [n.id, n]));
+const $ = id => document.getElementById(id), cadre = $('cadre');
+const RANGS = Math.max(...MAP.noeuds.map(n => n.pos.rang));
+const NOMS = {Tout:'Tout', A:'Voie A', B:'Voie B', C:'Voie C'};
+let vue = 'Tout', choisi = null, trace = [];
+
+const effet = n => {
+  if (n.type === 'combat') return 'niv. ' + n.niveau;
+  const e = n.effet; if (!e) return '';
+  return e.objet ? 'objet ' + e.objet : e.marque ? 'marque ' + e.marque : (Object.values(e)[0] > 0 ? '+ ' : '− ') + Object.keys(e)[0];
+};
+const court = n => effet(n).replace('objet ', '+ ').replace('marque ', '− ').replace(' ', n.type === 'combat' ? ' ' : '');
+const nomType = n => ({etape:'Étape', combat:'Combat', bonus:'Bonus', malus:'Malus', mort:'Mort subite', depart:'Départ', arrivee:'Arrivée'})[n.type] + (effet(n) ? ' : ' + effet(n).replace('niv.', 'niveau') : '');
+const cond = l => !l.si ? '' : l.si.objet ? 'avec ' + l.si.objet : 'sans ' + l.si.sans;
+
+function glyphe(n) {
+  return {
+    combat:'<path class="g" d="M-8-8 6 6M8-8-6 6M2 8 8 2M-2 8-8 2"/>',
+    bonus:'<path class="g" d="M-7 0H7M0-7V7"/>', malus:'<path class="g" d="M-7 0H7"/>',
+    mort:'<path class="g" d="M-7-7 7 7M7-7-7 7"/>',
+    depart:'<path class="g" d="M-4-7 6 0-4 7Z"/>', arrivee:'<path class="g" d="M-5 9V-8L7-4-5 1"/>',
+  }[n.type] ?? (n.sauvegarde ? '<path class="g" d="M-5 9V-8L7-4-5 1"/>' : '');
+}
+
+function dessiner() {
+  const tout = vue === 'Tout', large = cadre.clientWidth;
+  const W = Math.min(large, tout ? 1100 : 560), H = tout ? (W > 700 ? 40 : 30) : 78, r = tout ? (W > 700 ? 13 : 9.5) : 18;
+  const haut = tout ? 34 : 44, col = W / 3;
+  const y = n => haut + (n.pos.rang - 1) * H + r;
+  const x = n => {
+    if (!tout) return 30 + n.pos.col * (W - 98) / 4;
+    const i = 'ABC'.indexOf(n.voie), k = i < 0 ? 1 : i;
+    return k * col + col * (.12 + n.pos.col * .19);
+  };
+  const visibles = MAP.noeuds.filter(n => tout || !n.voie || n.voie === vue), ici = new Set(visibles.map(n => n.id));
+  const teinte = n => `var(--${n.voie ?? 'N'})`;
+  const surTrace = new Set(trace), pas = new Set(trace.slice(1).map((id, i) => trace[i] + '>' + id));
+  let fonds = '', liens = '', noeuds = '', etiq = '';
+
+  // Fonds : un aplat par voie, un trait par chapitre
+  const chap = MAP.chapitres.filter(c => c.voie && (tout || c.voie === vue));
+  const debut = c => haut + (c.debut - 1) * H - (tout ? 8 : 20), finY = haut + (MAP.chapitres.at(-1).debut - 1) * H - (tout ? 8 : 20);
+  fonds += `<rect width="${W}" height="100%" fill="var(--N)"/>`;
+  for (const c of chap) {
+    const suiv = MAP.chapitres.find(d => d.voie === c.voie && d.numero === c.numero + 1);
+    const x0 = tout ? 'ABC'.indexOf(c.voie) * col : 0, l = tout ? col : W, y0 = debut(c), y1 = suiv ? debut(suiv) : finY;
+    fonds += `<rect x="${x0}" y="${y0}" width="${l}" height="${y1 - y0}" fill="var(--${c.voie})"/><path d="M${x0} ${y0}h${l}" stroke="var(--bg)" stroke-width="3"/>`;
+    fonds += `<text class="titre" x="${x0 + (tout ? 6 : 14)}" y="${y0 + (tout ? 18 : 28)}">${tout ? c.id : 'Chapitre ' + c.numero}</text>`;
+    if (!tout) fonds += `<text class="sous" x="14" y="${y0 + 46}">Sauvegarde</text>`;
+  }
+
+  const courbe = (x1, y1, x2, y2) => { const m = (y2 - y1) * .45; return `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`; };
+  for (const n of visibles) for (const l of n.liens) {
+    const c = N[l.vers], actif = pas.has(n.id + '>' + c.id);
+    const cls = ['lien', l.si && 'verrou', l.risque === 'mort' && 'danger', l.passerelle && 'pass', actif && 'trace'].filter(Boolean).join(' ');
+    const x1 = x(n), y1 = y(n) + r;
+    if (!ici.has(c.id)) { // passerelle ou autre voie, hors de la vue : bouton vers l'autre voie
+      if (!l.passerelle) continue;
+      const g = c.voie < n.voie, xb = g ? 8 : W - 72;
+      liens += `<path class="${cls}" d="${courbe(x1, y1, xb + 32, y1 + 30)}"/>`;
+      etiq += bouton(xb, y1 + 30, 'vers ' + c.chapitre, c.id);
+      if (l.si) etiq += verrou(g ? xb + 70 : xb - 60, y1 + 24, l);
+      continue;
+    }
+    const x2 = x(c), y2 = y(c) - r - (tout ? 1 : 3);
+    liens += `<path class="${cls}" d="${courbe(x1, y1, x2, y2)}" ${actif ? '' : `marker-end="url(#f)"`}/>`;
+    if (l.si && !tout) etiq += verrou((x1 + x2) / 2 + 4, (y1 + y2) / 2 + 4, l);
+  }
+  if (!tout) for (const n of MAP.noeuds) for (const l of n.liens) if (l.passerelle && ici.has(l.vers)) {
+    const c = N[l.vers], g = n.voie < vue, xb = g ? 8 : W - 78, yb = y(c) + (g ? 34 : -16);
+    liens += `<path class="lien pass${pas.has(n.id + '>' + c.id) ? ' trace' : ''}" d="M${g ? xb + 70 : xb} ${yb + 16}Q${x(c) + (g ? -40 : 40)} ${yb + 16} ${x(c) + (g ? -r - 3 : r + 3)} ${y(c) + (g ? 6 : 0)}" marker-end="url(#f)"/>`;
+    etiq += bouton(xb, yb, 'de ' + n.chapitre, n.id);
+  }
+
+  for (const n of visibles) {
+    const e = court(n);
+    noeuds += `<g class="n ${n.type}${surTrace.has(n.id) ? ' sur' : ''}${choisi === n.id ? ' choisi' : ''}" data-id="${n.id}" transform="translate(${x(n)} ${y(n)})" ${tout ? '' : 'tabindex="0" role="button"'} aria-label="${n.id}, ${nomType(n)}"><circle r="${r}"/><g transform="scale(${r / 19})">${glyphe(n)}</g><circle r="${tout ? 13 : 24}" style="fill:transparent;stroke:none"/>${!tout && e ? `<text class="lab" style="stroke:${teinte(n)}" x="${r + 4}" y="5">${e}</text>` : ''}</g>`;
+  }
+  const HT = haut + RANGS * H + 10;
+  cadre.innerHTML = `<svg class="${tout ? 'mini' : ''}" width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}" role="group" aria-label="${NOMS[vue]}"><defs><marker id="f" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="${tout ? 4 : 6}" markerHeight="${tout ? 4 : 6}" orient="auto"><path d="M0 0 8 4 0 8Z" fill="var(--line)"/></marker></defs>${fonds}${liens}${noeuds}${etiq}</svg>`;
+  $('vues').innerHTML = Object.entries(NOMS).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === vue}">${v}</button>`).join('');
+
+  function verrou(px, py, l) { return `<text class="lab" style="stroke:${teinte(N[l.vers])}" x="${px}" y="${py}">${cond(l)}</text>`; }
+  function bouton(px, py, t, id) { return `<g class="n" data-id="${id}" tabindex="0" role="button" aria-label="${t}"><rect x="${px}" y="${py}" width="64" height="32" rx="8" fill="var(--ink)"/><text x="${px + 32}" y="${py + 21}" text-anchor="middle" style="fill:var(--bg)">${t}</text></g>`; }
+}
+
+function fiche() {
+  const f = $('fiche'), n = N[choisi];
+  f.hidden = !n; if (!n) return;
+  const b = (id, plus) => `<button data-id="${id}"><b>${id}</b> ${nomType(N[id])}${plus ? `<br>${plus}` : ''}</button>`;
+  const venus = MAP.noeuds.filter(m => m.liens.some(l => l.vers === n.id));
+  f.innerHTML = `<div class="top"><div><h2>${n.id}</h2><p>${nomType(n)}${n.sauvegarde ? ', point de sauvegarde' : ''}. Rang ${n.pos.rang} sur ${RANGS}.</p></div><button id="fermer">Fermer</button></div>`
+    + (n.liens.length ? `<h3>${n.liens.length > 1 ? n.liens.length + ' choix' : 'Suite'}</h3><div class="liens">${n.liens.map(l => b(l.vers, [cond(l), l.passerelle && 'passerelle', l.risque && 'risque à annoncer'].filter(Boolean).join(', '))).join('')}</div>` : '')
+    + (venus.length ? `<h3>On y arrive depuis</h3><div class="liens">${venus.map(m => b(m.id)).join('')}</div>` : '');
+  f.scrollTop = 0;
+}
+
+// Parcours au hasard : respecte les conditions, évite la mort subite pour aller au bout
+function tirer() {
+  const poche = new Set(); let n = N[MAP.depart]; trace = [n.id];
+  while (n.type !== 'arrivee') {
+    const e = n.effet ?? {}; if (e.objet) poche.add(e.objet); if (e.marque) poche.add(e.marque);
+    const ok = n.liens.filter(l => l.risque !== 'mort' && (!l.si || (l.si.objet ? poche.has(l.si.objet) : !poche.has(l.si.sans))));
+    n = N[ok[Math.floor(Math.random() * ok.length)].vers]; trace.push(n.id);
+  }
+  const t = trace.map(id => N[id]), nb = k => t.filter(m => m.type === k).length;
+  const voies = [...new Set(t.map(m => m.voie).filter(Boolean))];
+  $('bilan').innerHTML = `<b>Parcours tiré au hasard, ${voies.length > 1 ? 'voies' : 'voie'} ${voies.join(' puis ')}</b><br>${t.length} étapes, ${nb('combat')} combats, ${nb('bonus')} bonus, ${nb('malus')} malus`;
+}
+
+function montrer(id) {
+  const n = N[id]; choisi = id;
+  if (vue !== 'Tout' && n.voie && n.voie !== vue) vue = n.voie;
+  dessiner(); fiche();
+  const s = cadre.querySelector(`.n[data-id="${id}"] circle`)?.getBoundingClientRect(), c = cadre.getBoundingClientRect();
+  if (s && (s.top < c.top + 20 || s.bottom > c.bottom - 20)) cadre.scrollTop += s.top - c.top - c.height / 2;
+}
+function changer(v) {
+  const part = cadre.scrollTop / cadre.scrollHeight; vue = v; dessiner(); cadre.scrollTop = part * cadre.scrollHeight;
+}
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-id],[data-v],#tirer,#fermer'); if (!c) return;
+  if (c.dataset.v) changer(c.dataset.v);
+  else if (c.dataset.id) montrer(c.dataset.id);
+  else if (c.id === 'tirer') { tirer(); dessiner(); }
+  else { choisi = null; dessiner(); fiche(); }
+});
+cadre.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.id) { e.preventDefault(); montrer(e.target.dataset.id); }
+});
+tirer(); dessiner();
+let l0 = cadre.clientWidth;
+const ro = new ResizeObserver(() => { if (cadre.clientWidth !== l0) { l0 = cadre.clientWidth; dessiner(); } });
+ro.observe(cadre);
+}
+</script>
+</body>
+</html>

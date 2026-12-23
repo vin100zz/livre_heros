@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "quete", "runtimeExecutable": "node", "runtimeArgs": ["servir.mjs"], "port": 8080 }
+  ]
+}

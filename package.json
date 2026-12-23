@@ -1,0 +1,10 @@
+{
+  "name": "livre-heros",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "construire": "node construire.mjs",
+    "tester": "node construire.mjs && node --test",
+    "jouer": "node construire.mjs && node servir.mjs"
+  }
+}
