@@ -1,11 +1,13 @@
-// Joue des milliers de quêtes sur map/map.json pour mesurer la difficulté.
-// Usage : node combat/simuler.mjs [quêtes par voie]
+// Joue des milliers de quêtes sur l'appli construite, pour mesurer la difficulté, l'heure d'arrivée et les fins.
+// Usage : npm run construire, puis node combat/simuler.mjs [quêtes par voie]
 import { readFileSync } from 'node:fs';
-import { REGLES, nouveauHeros, nouveauCombat, lancer, prevoir, jouerTour, appliquerEffet, seReposer, lienOuvert } from './regles.mjs';
+import { REGLES, STYLES, nouveauHeros, nouveauCombat, lancer, prevoir, jouerTour, heureTexte } from '../dist/regles.js';
+import * as M from '../dist/moteur.js';
+import { varianteDe } from '../dist/enquete.js';
 
-const map = JSON.parse(readFileSync(new URL('../map/map.json', import.meta.url), 'utf8'));
-const N = Object.fromEntries(map.noeuds.map(n => [n.id, n]));
-const QUETES = +process.argv[2] || 4000;
+const lire = f => JSON.parse(readFileSync(new URL('../dist/' + f, import.meta.url), 'utf8'));
+const map = lire('map.json'), { enquete } = lire('textes.json'), N = M.indexer(map);
+const QUETES = +process.argv[2] || 1500;
 
 // Hasard reproductible, pour comparer deux réglages
 let graine = 12345;
@@ -16,86 +18,64 @@ const TIRAGES = [];
 for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) for (let c = b; c <= 6; c++)
   TIRAGES.push({ des: [a, b, c], p: (a === b && b === c ? 1 : a === b || b === c ? 3 : 6) / 216 });
 
-// Bon joueur : placement optimal, calculé exactement (gagner d'abord, garder sa vie ensuite)
-const tables = {};
-function table(niveau, force) {
-  const k = `${niveau}/${force}`; if (tables[k]) return tables[k];
-  const e = REGLES.ennemis[niveau], VM = REGLES.vieMax;
-  const V = [0, 1].map(() => Array.from({ length: VM + 1 }, () => new Float64Array(e.vie + 1)));
-  const val = (h, m, r) => m <= 0 ? VM + h : h <= 0 ? 0 : V[r][h][m];
-  const meilleur = (h, m, r, annonce, des) => {
-    let best = -1, choix;
-    for (const [i, j] of PLACES) {
-      const p = prevoir(force, { armure: e.armure, annonce }, des[i], des[j]);
-      const m2 = m - p.inflige, v = val(m2 <= 0 ? h : h - p.subit, m2, r);
-      if (v > best) { best = v; choix = [des[i], des[j]]; }
-    }
-    return { v: best, choix };
-  };
-  const moyenne = (h, m, r, annonce) => TIRAGES.reduce((s, t) => s + t.p * meilleur(h, m, r, annonce, t.des).v, 0);
-  for (let r = 0; r <= 1; r++) for (let tour = 0; tour < 25; tour++) {
-    let ecart = 0;
-    for (let h = 1; h <= VM; h++) for (let m = 1; m <= e.vie; m++) {
-      let s = 0;
-      for (const a of e.attaques) {
-        const relance = r ? moyenne(h, m, 0, a) : -1;
-        for (const t of TIRAGES) s += t.p * Math.max(relance, meilleur(h, m, r, a, t.des).v);
-      }
-      s /= e.attaques.length;
-      ecart = Math.max(ecart, Math.abs(s - V[r][h][m])); V[r][h][m] = s;
-    }
-    if (ecart < 1e-3) break;
+// Le meilleur échange du tour : finir le combat, sinon infliger plus qu'on ne subit
+function meilleur(h, c, des) {
+  let v = -Infinity, choix;
+  for (const pl of PLACES) {
+    const p = prevoir(h, c, des[pl[0]], des[pl[1]]), subit = (p.subit + p.subitMax) / 2;
+    const s = p.fatal ? 100 - subit : Math.min(p.inflige, c.vie) - 1.1 * subit - (p.subitMax >= h.vie ? 50 : 0);
+    if (s > v) { v = s; choix = pl; }
   }
-  return tables[k] = { meilleur, moyenne };
+  return { v, choix };
 }
-
 const JOUEURS = {
-  'bon joueur': (h, c, des) => {
-    const t = table(c.niveau, h.force), r = c.relances;
-    const m = t.meilleur(h.vie, c.vie, r, c.annonce, des);
-    return r && t.moyenne(h.vie, c.vie, 0, c.annonce) > m.v ? null : m.choix;
-  },
-  // Joueur pressé : plus gros dé en attaque, le suivant en défense, jamais de relance
-  'joueur pressé': (h, c, des) => [...des].sort((a, b) => b - a).slice(0, 2),
+  attentif: { dort: 14, placer(h, c, des) {
+    const m = meilleur(h, c, des);
+    return c.relances && m.v < 50 && TIRAGES.reduce((s, t) => s + t.p * meilleur(h, c, t.des).v, 0) > m.v + 1 ? null : m.choix;
+  } },
+  // Joueur pressé : plus gros dé en attaque, le suivant en défense, ni relance ni repos
+  'pressé': { dort: 0, placer: (h, c, des) => [0, 1, 2].sort((a, b) => des[b] - des[a]).slice(0, 2) },
 };
 
-function combattre(heros, niveau, joueur) {
-  let c = nouveauCombat(niveau, alea), h = heros, tours = 0;
+function combattre(heros, ennemi, joueur) {
+  let c = nouveauCombat(ennemi, heros, alea), h = heros, tours = 0;
   for (;;) {
-    let des = lancer(alea), choix = joueur(h, c, des);
-    if (!choix) { c = { ...c, relances: c.relances - 1 }; des = lancer(alea); choix = joueur(h, c, des); }
-    const t = jouerTour(h, c, ...choix, alea); h = t.heros; c = t.combat; tours++;
-    if (t.issue) return { heros: h, tours, gagne: t.issue === 'victoire' };
+    let des = lancer(alea), choix = joueur.placer(h, c, des);
+    if (!choix) { c = { ...c, relances: 0 }; des = lancer(alea); choix = joueur.placer(h, c, des); }
+    const t = jouerTour(h, c, des[choix[0]], des[choix[1]], alea); h = t.heros; c = t.combat; tours++;
+    if (t.issue) return { vie: h.vie, tours, gagne: t.issue === 'victoire' };
   }
 }
 
 function quete(voie, joueur) {
-  let n = N[map.depart], h = nouveauHeros(), sauve = null, defaites = 0, combats = 0;
-  const parChapitre = {};
-  while (n.type !== 'arrivee') {
-    if (n.sauvegarde && sauve?.n !== n) { h = seReposer(h); sauve = { n, h }; }
-    if (n.type === 'combat') {
-      const r = combattre(h, n.niveau, joueur); combats++; h = r.heros;
-      if (!r.gagne) { defaites++; parChapitre[n.chapitre[1]] = (parChapitre[n.chapitre[1]] ?? 0) + 1; ({ n, h } = sauve); }
-    } else h = appliquerEffet(h, n.effet);
-    const ok = n.liens.filter(l => l.risque !== 'mort' && lienOuvert(l, h));
-    n = N[n.id === 'P-3c' ? `${voie}1-1c` : ok[Math.floor(alea() * ok.length)].vers];
+  let e = M.nouvelleQuete(N, map.depart), repos = 0; const parChapitre = [0, 0, 0, 0, 0];
+  while (e.phase !== 'fin') {
+    if (e.phase === 'recit') {
+      if (e.heros.vie <= joueur.dort && M.peutDormir(N, e) && M.avance(N, e) > 25) { e = M.dormir(N, e); repos++; continue; }
+      let c = M.choixPossibles(N, e).filter(x => x.ouvert && x.risque !== 'mort');
+      if (e.noeud === 'P-3c') c = c.filter(x => x.cible.voie === voie);
+      e = M.choisir(N, e, c[Math.floor(alea() * c.length)].vers);
+    } else if (e.phase === 'rencontre') e = M.engager(N, e, alea);
+    else if (e.phase === 'combat') {
+      const choix = joueur.placer(e.heros, e.combat, e.combat.des);
+      e = choix ? M.frapper(M.placer(M.placer(e, choix[0]), choix[1]), alea) : M.relancer(e, alea);
+    } else { parChapitre[N[e.noeud].chapitre[1]]++; e = M.reprendre(e); }
   }
-  return { defaites, combats, vie: h.vie, force: h.force, parChapitre };
+  return { ...e.stats, vie: e.heros.vie, force: e.heros.force, heure: e.heure, repos, parChapitre, fin: varianteDe(e, enquete).fin };
 }
 
-const pc = x => `${(100 * x).toFixed(0)} %`.padStart(6), dec = x => x.toFixed(1).padStart(5);
+const pc = x => `${(100 * x).toFixed(0)} %`.padStart(5), dec = x => x.toFixed(1).padStart(4);
 for (const [nom, joueur] of Object.entries(JOUEURS)) {
-  console.log(`\n=== ${nom} ===`);
-  console.log('Un combat isolé      victoire   vie perdue   tours');
-  for (const niveau of [1, 2, 3]) for (const [vie, force] of [[REGLES.vieMax, 0], [REGLES.repos, 0], [REGLES.repos, 2]]) {
-    const r = Array.from({ length: 4000 }, () => combattre({ ...nouveauHeros(), vie, force }, niveau, joueur));
-    const g = r.filter(x => x.gagne);
-    console.log(`niv. ${niveau}, vie ${String(vie).padStart(2)}, force ${force}  ${pc(g.length / r.length)}     ${dec(g.reduce((s, x) => s + vie - x.heros.vie, 0) / g.length)}      ${dec(r.reduce((s, x) => s + x.tours, 0) / r.length)}`);
-  }
-  console.log('Quête complète   sans défaite   défaites   combats   vie finale   force   défaites par chapitre 1 à 4');
-  for (const v of ['A', 'B', 'C']) {
+  console.log(`\n=== Joueur ${nom} ===\nUn combat isolé, 12 de vie et 1 de force : victoires, vie perdue, tours`);
+  for (const niveau of [1, 2, 3]) console.log(`niveau ${niveau}  ` + [null, ...Object.keys(STYLES)].map(style => {
+    const r = Array.from({ length: 1000 }, () => combattre({ ...nouveauHeros(), vie: 12, force: 1 }, { niveau, style }, joueur)), g = r.filter(x => x.gagne);
+    return `${style ?? 'simple'} ${(g.length / 10).toFixed(0)}% ${(g.reduce((s, x) => s + 12 - x.vie, 0) / g.length).toFixed(1)} ${(r.reduce((s, x) => s + x.tours, 0) / 1000).toFixed(1)}`;
+  }).join(' | '));
+  for (const v of 'ABC') {
     const q = Array.from({ length: QUETES }, () => quete(v, joueur)), m = f => q.reduce((s, x) => s + f(x), 0) / q.length;
-    console.log(`voie ${v}            ${pc(q.filter(x => !x.defaites).length / q.length)}       ${dec(m(x => x.defaites))}      ${dec(m(x => x.combats))}     ${dec(m(x => x.vie))}      ${dec(m(x => x.force))}   ${[1, 2, 3, 4].map(c => m(x => x.parChapitre[c] ?? 0).toFixed(2)).join('  ')}`);
+    const h = q.map(x => x.heure).sort((a, b) => a - b), fins = {};
+    q.forEach(x => fins[x.fin] = (fins[x.fin] ?? 0) + 1 / q.length);
+    console.log(`voie ${v} : sans défaite ${pc(m(x => !x.defaites))}, défaites ${dec(m(x => x.defaites))} (${[1, 2, 3, 4].map(c => m(x => x.parChapitre[c]).toFixed(2)).join(' ')}), combats ${dec(m(x => x.combats))}, vie finale ${dec(m(x => x.vie))}, force ${dec(m(x => x.force))}, repos ${dec(m(x => x.repos))}`
+      + `\n   arrivée ${[.1, .5, .9].map(p => heureTexte(h[Math.floor(p * h.length)])).join(', ')}, après l'aube ${pc(m(x => x.heure >= REGLES.temps.aube))} ; ${Object.entries(fins).sort((a, b) => b[1] - a[1]).map(([f, x]) => `${f} ${(100 * x).toFixed(0)}%`).join(', ')}`);
   }
 }

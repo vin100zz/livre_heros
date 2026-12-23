@@ -9,7 +9,7 @@ La route est barrée. Il reste une nuit, et trois chemins à pied.
 
 ## Ce que l'univers explique dans le jeu
 - **Sauvegarde :** un abri à chaque chapitre (cabane, poste, bateau). Si tu tombes, tu te réveilles au dernier abri. **Quelqu'un t'y a ramené.** Le jeu ne dit pas qui avant la fin.
-- **Horloge :** chapitre 1 vers 22 h, chapitre 2 à minuit, chapitre 3 à 2 h, chapitre 4 à 4 h, final à 6 h.
+- **Horloge :** départ à 21 h 40, aube à 6 h. L'heure avance avec les pages, les combats, les défaites et les repos : ne jamais écrire une heure fixe. `{heure}` donne l'heure de la partie, `{jour}` ajoute « Il fait jour. » après l'aube. Sans accroc, on arrive vers 5 h.
 - **Adversaires :** le service de sécurité de la société Vaucreuse, en vestes grises. Ils sont payés pour surveiller, pas pour réfléchir. On les met hors d'état de nuire, on ne les tue pas.
   - niveau 1, les **guetteurs** ; niveau 2, les **agents** ; niveau 3, un **chef d'équipe** par voie, dernier barrage avant le sanatorium.
 
@@ -76,6 +76,7 @@ La map garde une seule arrivée. La dernière page change selon la partie. Les c
 | Fin | Condition |
 |---|---|
 | Quarante fois | les analyses ont été montrées à Ferrand (C4-9e) |
+| Après l'aube | il est 6 h passées en arrivant à la chambre 14 |
 | Les cendres | Kessler éloigné par radio (B4-10d), sans aucune pièce à conviction |
 | À ton nom | le héros a donné son nom au chauffeur (marque M1) |
 | Pièces à conviction | au moins une pièce en main |
@@ -84,6 +85,11 @@ La map garde une seule arrivée. La dernière page change selon la partie. Les c
 **Pourquoi une pièce compte :** les relevés de Vidal ne suffisent pas, car on dira qu'un mort a tout inventé. Il faut une preuve qui ne vienne pas de lui.
 
 Les indices sont dans `indices.md`. Un indice rapporte ce que la page a montré, jamais ce qu'il faut en conclure. Un paragraphe des fins (`echos`) rappelle ce qu'est devenu le chef affronté.
+
+## Façons de se battre
+Chaque adversaire se bat selon son caractère. Elle se règle dans `map/plan.txt` (`combat1:radio`) et doit coller à son texte : celui qui tousse s'essouffle, celui qui hésite renonce. Les chefs : Brandt se protège, Kessler feinte, Ferrand n'a plus rien à perdre.
+
+Quatre objets servent aussi en combat : le talkie-walkie contre les radios, la lampe étanche contre les feintes, la veste grise au premier tour, la gaffe à chaque coup.
 
 ## Règles d'écriture
 - Deuxième personne, présent. 40 à 80 mots par nœud.

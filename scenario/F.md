@@ -1,7 +1,7 @@
 # F Final
 
 ## 1c Chambre 14
-5 h 50. Le sanatorium est vide depuis trente ans. Pourtant, au premier étage, un rai de lumière passe sous une porte. Numéro 14.
+{heure}. {jour}Le sanatorium est vide depuis trente ans. Pourtant, au premier étage, un rai de lumière passe sous une porte. Numéro 14.
 
 La clé tourne sans un bruit. Quelqu'un a huilé la serrure.
 
@@ -17,7 +17,7 @@ En bas, une portière claque.
 - 2c : Fermer la porte à clé
 
 ## 1c@piege Chambre 14
-5 h 50. Le sanatorium est vide depuis trente ans. Pourtant, au premier étage, un rai de lumière passe sous une porte. Numéro 14.
+{heure}. {jour}Le sanatorium est vide depuis trente ans. Pourtant, au premier étage, un rai de lumière passe sous une porte. Numéro 14.
 
 La clé tourne sans un bruit. Quelqu'un a huilé la serrure.
 
@@ -84,7 +84,7 @@ Il parle lentement. Il donne les dates, les quantités, les noms. Il commence pa
 
 Dans l'escalier, des pas s'étaient approchés. Ils ne bougent plus. On entend quelqu'un s'asseoir sur une marche.
 
-Par la fenêtre, tu vois la vallée s'allumer, maison après maison. Dans chaque cuisine, au même moment, quelqu'un repose un verre.
+Par la fenêtre, tu vois la vallée s'éveiller, maison après maison. Dans chaque cuisine, au même moment, quelqu'un repose un verre.
 
 « Je n'avais jamais espéré ça, dit Vidal. Que ce soit l'un d'eux. »
 
@@ -125,3 +125,20 @@ Claire allume l'émetteur et parle, un mouchoir sur la bouche. Les dates, les f�
 Puis des gens arrivent par la route barrée. À pied, sans se parler. Une fermière, des pêcheurs, une institutrice. Chacun porte une bouteille, un bocal, un cahier.
 
 Onze minutes. Ils ont tous écouté. Et ils avaient tous gardé quelque chose.
+
+## 2c@aube Après l'aube
+« Mes interviews, souffle Claire. Ils ont découpé mes interviews. Il leur fallait quelqu'un pour trouver la chambre. »
+
+Un homme sort de l'ombre en boitant. Tu connais ce visage : tout le monde l'a vu dans le journal, il y a deux ans. Marc Vidal, l'hydrologue noyé. « Je te suis depuis hier soir, dit-il. Quand j'ai compris qu'eux aussi, il était trop tard pour te faire redescendre. »
+
+Derrière lui, des cartons montent jusqu'au plafond. Deux ans de preuves.
+
+Claire allume un vieil émetteur, puis s'arrête. Une voix chaleureuse occupe déjà toutes les fréquences. On repasse la déclaration de 6 h.
+
+« C'est avec une profonde émotion que je rends publique une découverte que j'ai faite moi-même. »
+
+Armand Delorme. Il parle des fûts, des poissons, de l'école. Il annonce la fermeture de la mine, un fonds de soutien, des soins gratuits. Il dit « une erreur ancienne ». Il ne donne pas un seul nom. On l'applaudit.
+
+Vidal s'assoit sur un carton. « Il lui a suffi de parler le premier », dit-il.
+
+Six mois plus tard, une plaque remercie Delorme devant l'école de Vaucreuse. Le même jour, un journal publie un article signé de Claire. Il commence ainsi : *Il le savait depuis six ans. Voici la liste.*

@@ -32,7 +32,7 @@ Les phares s'arrêtent derrière ta voiture. Deux hommes en veste grise en desce
 Ils ne cherchent pas une voiture en panne. Ils t'attendaient.
 
 ## 3c Trois chemins
-Tu t'arrêtes derrière un transformateur, hors d'haleine. Un panneau de randonnée est vissé dessus. Le sanatorium est tout en haut de la vallée, à neuf heures de marche. L'aube est dans huit.
+Tu t'arrêtes derrière un transformateur, hors d'haleine. Un panneau de randonnée est vissé dessus. Le sanatorium est tout en haut de la vallée, à sept bonnes heures de marche. L'aube est dans huit.
 
 Trois tracés y mènent. La crête, directe et à découvert. La forêt de Malval, au milieu, avec ses pistes et ses croisements. Les étangs, plus longs, noyés dans le brouillard.
 

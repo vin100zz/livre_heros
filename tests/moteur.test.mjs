@@ -94,9 +94,9 @@ test('tous les scripts de l\'appli ont une syntaxe valide', async () => {
 });
 
 const enquete = scenario.enquete;
-test('chaque partie terminée reçoit une fin complète, et les cinq fins existent', () => {
+test('chaque partie terminée reçoit une fin complète, et les six fins existent', () => {
   const vues = new Set();
-  for (let g = 0; g < 400; g++) {
+  for (let g = 0; g < 600; g++) {
     const e = jouer(g), v = varianteDe(e, enquete);
     assert.ok(v?.fin, `partie ${g} sans fin`); vues.add(v.fin);
     const t = completer(v.texte ?? scenario.noeuds['F-2c'].texte, e, enquete);
@@ -115,4 +115,38 @@ test('Claire sait que le message est faux seulement si le héros l\'a découvert
   const e = { ...M.nouvelleQuete(N, map.depart), noeud: 'F-1c' };
   assert.equal(varianteDe({ ...e, trace: ['P-1c', 'F-1c'] }, enquete), null);
   assert.equal(varianteDe({ ...e, trace: ['P-1c', 'B3-7d', 'F-1c'] }, enquete).cle, 'piege');
+});
+test('l\'heure ne recule jamais et une défaite coûte du temps', () => {
+  const e = { ...M.nouvelleQuete(N, map.depart), noeud: 'A1-1c', trace: ['P-1c', 'P-2b', 'P-3c', 'A1-1c'], heure: 24 };
+  e.sauve = { noeud: 'A1-1c', heros: e.heros, etapes: 4 };
+  const premier = M.choisir(N, e, 'A1-2b'); assert.equal(premier.heure, 24 + REGLES.temps.pas);
+  const retour = M.reprendre({ ...premier, phase: 'defaite' });
+  assert.equal(retour.heure, premier.heure + REGLES.temps.defaite); assert.deepEqual(retour.battu, { 'A1-2b': 1 });
+  const revanche = M.choisir(N, retour, 'A1-2b'); assert.equal(revanche.heure, retour.heure + REGLES.temps.connu);
+  assert.ok(M.engager(N, revanche).combat.vie < REGLES.ennemis[1].vie);
+});
+test('se reposer échange du temps contre de la vie, seulement dans un abri', () => {
+  const e = { ...M.nouvelleQuete(N, map.depart), noeud: 'A2-1c', heure: 100 };
+  const las = { ...e, heros: { ...e.heros, vie: 12 }, sauve: { noeud: 'A2-1c', etapes: 1 } }, r = M.dormir(N, las);
+  assert.equal(r.heros.vie, 18); assert.equal(r.heure, 100 + REGLES.temps.repos); assert.equal(r.sauve.heros.vie, 18);
+  assert.equal(M.dormir(N, r), r); assert.equal(M.dormir(N, { ...las, noeud: 'A2-2c' }).heure, 100);
+});
+test('une arrivée tardive change la fin, sauf si Ferrand a parlé', () => {
+  const e = { ...M.nouvelleQuete(N, map.depart), noeud: 'F-2c', phase: 'fin', heure: REGLES.temps.aube, trace: ['P-1c', 'F-2c'] };
+  assert.equal(varianteDe(e, enquete).cle, 'aube'); assert.equal(varianteDe({ ...e, heure: REGLES.temps.aube - 1 }, enquete).cle, '');
+  assert.equal(varianteDe({ ...e, trace: ['P-1c', 'C4-9e', 'F-2c'] }, enquete).cle, 'ferrand');
+});
+test('une partie de l\'ancienne version continue', () => {
+  const { heure, deja, battu, ...vieux } = { ...M.nouvelleQuete(N, map.depart), version: 1 };
+  const e = M.migrer(N, vieux); assert.ok(M.estValide(N, e)); assert.equal(e.heure, 0);
+  const sauve = { noeud: 'A1-1c', heros: vieux.heros, etapes: 4 }, trace = ['P-1c', 'P-2b', 'P-3c', 'A1-1c', 'A1-2b'];
+  const duel = M.migrer(N, { ...vieux, noeud: 'A1-2b', trace, sauve, phase: 'combat', combat: { niveau: 1 }, stats: { combats: 1, defaites: 0 } });
+  assert.equal(duel.phase, 'rencontre'); assert.equal(duel.stats.combats, 0); assert.equal(M.engager(N, duel).combat.vie, REGLES.ennemis[1].vie);
+  assert.equal(M.migrer(N, { ...vieux, noeud: 'A1-2b', trace, sauve, phase: 'defaite', combat: {} }).noeud, 'A1-1c');
+  assert.equal(M.migrer(N, null), null);
+});
+test('aucune heure figée dans les textes que l\'horloge pourrait contredire', () => {
+  const titres = Object.values(scenario.noeuds).map(t => t.titre).filter(t => /\d+ h\b|[Mm]inuit/.test(t));
+  assert.deepEqual(titres, []);
+  assert.equal(map.noeuds.filter(n => n.sauvegarde && !scenario.noeuds[n.id].titre.startsWith('{heure}')).length, 0);
 });

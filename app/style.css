@@ -109,3 +109,10 @@ button[disabled]{cursor:default}
 .carnet li.ancien{color:var(--doux)}.carnet li em{font:700 14px Roboto,"Segoe UI",system-ui,sans-serif;background:light-dark(#ffe3a3,#5c4718);color:var(--encre);padding:2px 8px;border-radius:8px}
 .vide{margin:0;color:var(--doux)}
 @media(max-width:400px){.hud{column-gap:6px}.hud .chiffres{font-size:15px}.icone{width:46px}}
+
+/* Horloge et façons de se battre */
+.horloge b{color:var(--clair)}.horloge.tard,.horloge.tard b{color:#ffc861}
+.note.facon{display:block;margin:4px 0 14px;font-weight:500}.note.facon p{margin:0}.note.facon p+p{margin-top:6px}
+.note.dormir{margin:10px 0 0}.note.dormir b{text-decoration:none}
+.signal{margin:6px 0 0;padding:4px 10px;border-radius:10px;background:#0b1015cc;width:fit-content;font-size:16px;line-height:1.3}
+.annonce b.deux{font-size:36px;line-height:1.3}

@@ -19,6 +19,7 @@ h1{font-size:18px;margin:0;font-weight:800}
 .reglage{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:space-between;padding:8px 16px}
 .seg{display:flex;gap:4px;align-items:center}
 .seg button{background:#ffffff1f;border-radius:8px;min-width:44px;font-weight:700}
+select{font:inherit;min-height:44px;border-radius:8px;background:var(--clair);color:var(--sombre);border:0;padding:0 8px}
 .seg button[aria-pressed=true]{background:var(--clair);color:var(--sombre)}
 .scene{flex:1 1 300px;min-height:250px;position:relative;background:linear-gradient(var(--ciel),var(--ciel2));color:var(--encre);overflow:hidden}
 .scene svg{position:absolute;inset:0;overflow:visible;width:100%;height:100%}
@@ -57,6 +58,7 @@ details{margin-top:12px}summary{min-height:44px;display:flex;align-items:center;
 <h1>Banc d'essai</h1>
 <div class="seg" id="niveaux" role="group" aria-label="Niveau de l'ennemi"></div>
 <div class="seg" role="group" aria-label="Force du héros"><button id="moins" aria-label="Moins de force">−</button><span id="force"></span><button id="plus" aria-label="Plus de force">+</button></div>
+<select id="style" aria-label="Façon de se battre"></select>
 </header>
 <section class="scene" aria-label="Ennemi">
 <svg viewBox="0 0 448 380" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -72,7 +74,7 @@ details{margin-top:12px}summary{min-height:44px;display:flex;align-items:center;
 <path id="lame" d="M330 352 318 150 330 118 342 150ZM306 262H354V272H306Z" fill="#f3e3d3"/></g>
 </svg>
 <div class="ennemi">
-<div><span id="nomEnnemi"></span><div class="barre"><i id="barreE"></i></div><span id="vieE"></span></div>
+<div><span id="nomEnnemi"></span><div class="barre"><i id="barreE"></i></div><span id="vieE"></span><br><span id="signal"></span></div>
 <div class="annonce">Attaque annoncée<b id="annonce"></b></div>
 </div>
 </section>
@@ -87,6 +89,7 @@ details{margin-top:12px}summary{min-height:44px;display:flex;align-items:center;
 <div id="fin" hidden><h2 id="titreFin"></h2><p id="texteFin"></p><div class="actions"><button id="neuf">Vie au maximum</button><button class="fort" id="suite"></button></div></div>
 <details><summary>Règles du combat</summary><ul>
 <li>L'ennemi annonce son attaque. Tu lances 3 dés, tu en places 2, le dernier est perdu.</li>
+<li id="regle"></li>
 <li>Dégâts infligés : dé d'attaque + force − armure.</li>
 <li>Dégâts subis : attaque annoncée − dé de défense.</li>
 <li>Deux dés identiques placés : <span id="rDouble"></span> dégâts en plus.</li>
@@ -107,19 +110,20 @@ const face = v => `<svg viewBox="0 0 60 60" aria-hidden="true">${POINTS[v].map(p
 const anime = (el, c) => { el.classList.remove(c); el.getBoundingClientRect(); el.classList.add(c); };
 
 function commencer() {
-  combat = nouveauCombat(niveau); tours = 0; message = '';
+  const style = $('style').value || null;
+  $('regle').textContent = style ? STYLES[style].regle : 'Cet ennemi n\'a pas de façon particulière de se battre.';
+  combat = nouveauCombat({ niveau, style }, heros); tours = 0; message = '';
   $('tour').hidden = false; $('fin').hidden = true; tirerDes();
 }
 function tirerDes() { des = lancer(); places = [null, null]; afficher(true); }
 
 function afficher(roule) {
-  const e = REGLES.ennemis[niveau];
   $('niveaux').innerHTML = [1, 2, 3].map(n => `<button data-niveau="${n}" aria-pressed="${n === niveau}" aria-label="Niveau ${n}">${n}</button>`).join('');
   $('force').textContent = 'Force ' + heros.force; $('forceH').textContent = 'Force ' + heros.force;
   $('nomEnnemi').textContent = 'Ennemi de niveau ' + niveau;
-  $('vieE').textContent = `Vie ${combat.vie} sur ${e.vie}, armure ${combat.armure}`;
-  $('barreE').style.width = 100 * combat.vie / e.vie + '%';
-  $('annonce').textContent = combat.vie ? combat.annonce : '–';
+  $('vieE').textContent = `Vie ${combat.vie} sur ${combat.vieMax}, armure ${combat.armure}`; $('signal').textContent = signal(combat);
+  $('barreE').style.width = 100 * combat.vie / combat.vieMax + '%';
+  $('annonce').textContent = combat.vie ? combat.annonces.join(' ou ') : '–';
   $('vieH').textContent = `Ta vie : ${heros.vie} sur ${REGLES.vieMax}`;
   $('barreH').style.width = 100 * heros.vie / REGLES.vieMax + '%';
   const s = .72 + niveau * .08;
@@ -136,8 +140,8 @@ function afficher(roule) {
   $('des').innerHTML = des.map((v, i) => `<button class="de${roule ? ' roule' : ''}" data-de="${i}" aria-label="Dé ${v}" ${places.includes(i) ? 'disabled' : ''}>${face(v)}</button>`).join('');
   const pret = places.every(p => p !== null);
   if (pret) {
-    const p = prevoir(heros.force, combat, des[places[0]], des[places[1]]), mort = p.inflige >= combat.vie;
-    $('prevision').innerHTML = `<b>Tu infliges ${p.inflige}${p.double ? ' (double !)' : ''}, ${mort ? 'coup fatal' : 'tu subis ' + p.subit}</b>`;
+    const p = prevoir(heros, combat, des[places[0]], des[places[1]]);
+    $('prevision').innerHTML = `<b>Tu infliges ${p.inflige}${p.double ? ' (double !)' : ''}, ${p.fatal ? 'coup fatal, ' : ''}tu subis ${p.subit}${p.subitMax > p.subit ? ' ou ' + p.subitMax : ''}</b>`;
   } else $('prevision').innerHTML = message || (places[0] === null ? "Touche un dé pour l'attaque" : 'Puis un dé pour la défense');
   $('valider').disabled = !pret; $('echange').style.visibility = places.some(p => p !== null) ? '' : 'hidden';
   $('relancer').disabled = !combat.relances; $('relancer').textContent = combat.relances ? 'Relancer les dés' : 'Relance utilisée';
@@ -169,6 +173,8 @@ document.addEventListener('click', e => {
   else if (b.id === 'neuf') { heros.vie = REGLES.vieMax; commencer(); }
   else if (b.id === 'suite') { if (!heros.vie) heros = seReposer(heros); commencer(); }
 });
+$('style').innerHTML = '<option value="">Simple</option>' + Object.entries(STYLES).map(([k, s]) => `<option value="${k}">${s.nom}</option>`).join('');
+$('style').addEventListener('change', commencer);
 $('rDouble').textContent = REGLES.bonusDouble; $('rRepos').textContent = REGLES.repos;
 commencer();
 }

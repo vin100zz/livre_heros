@@ -3,6 +3,8 @@
     { "noeud": "F-1c", "cle": "piege", "si": { "indices": ["versions", "studio", "radio"] } },
     { "noeud": "F-2c", "cle": "ferrand", "si": { "passe": ["C4-9e"] },
       "fin": "Quarante fois", "raison": "Tu as montré à Ferrand ce qu'on lui cachait." },
+    { "noeud": "F-2c", "cle": "aube", "si": { "apresAube": true },
+      "fin": "Après l'aube", "raison": "Le jour était déjà levé quand tu as ouvert la porte." },
     { "noeud": "F-2c", "cle": "cendres", "si": { "passe": ["B4-10d"], "pieces": false },
       "fin": "Les cendres", "raison": "Tu as éloigné Kessler sans l'arrêter, et tu n'avais aucune pièce à conviction." },
     { "noeud": "F-2c", "cle": "nom", "si": { "marque": "M1" },

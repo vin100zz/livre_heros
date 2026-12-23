@@ -12,8 +12,9 @@ Pour l'installer sur Android : ouvrir l'adresse dans Chrome, puis menu ⋮ et «
 
 ## Le jeu
 - 295 pages, trois voies (la crête, la forêt, les étangs), environ 50 étapes par partie.
-- Cinq fins, selon ce que tu as trouvé et fait, et un carnet d'enquête qui note les indices.
-- Des combats aux dés, des objets qui ouvrent des passages, une sauvegarde à chaque abri.
+- Six fins, selon ce que tu as trouvé et fait, et un carnet d'enquête qui note les indices.
+- Une horloge : chaque pas, chaque combat et chaque repos rapproche l'aube.
+- Des combats aux dés où chaque adversaire se bat à sa façon, des objets qui ouvrent des passages, une sauvegarde à chaque abri.
 - Aucune dépendance : HTML, CSS et JavaScript.
 
 ## Développer
@@ -29,7 +30,7 @@ Il faut Node.js, sans rien installer d'autre.
 |---|---|
 | `map/` | le plan des pages et des liens (`plan.txt`), avec son vérificateur |
 | `scenario/` | les textes, un fichier par chapitre, et la bible (`univers.md`) |
-| `combat/` | les règles de combat et leur simulateur |
+| `combat/` | les règles de combat et de temps, avec un simulateur (`node combat/simuler.mjs`) |
 | `app/` | l'interface, le moteur et les dessins |
 
 À chaque envoi sur `main`, GitHub lance les tests puis met le jeu en ligne.

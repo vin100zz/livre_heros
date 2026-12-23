@@ -1,6 +1,7 @@
 // plan.txt -> map.json -> map.html      Usage : node map/generer.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { verifier } from './verifier.mjs';
+import { STYLES } from '../combat/regles.mjs';
 
 const ici = f => new URL(f, import.meta.url);
 
@@ -65,7 +66,10 @@ function lireType(code, erreur) {
   if (!code) return { type: 'etape' };
   if (code === 'mort') return { type: 'mort' };
   let m;
-  if ((m = code.match(/^combat([123])$/))) return { type: 'combat', niveau: +m[1] };
+  if ((m = code.match(/^combat([123])(?::(\w+))?$/))) {
+    if (m[2] && !STYLES[m[2]]) erreur(`façon de se battre inconnue « ${m[2]} »`);
+    return { type: 'combat', niveau: +m[1], ...(m[2] && { style: m[2] }) };
+  }
   if ((m = code.match(/^([+-])(vie|force)$/))) return { type: m[1] === '+' ? 'bonus' : 'malus', effet: { [m[2]]: m[1] === '+' ? 1 : -1 } };
   if ((m = code.match(/^\+objet:(\w+)$/))) return { type: 'bonus', effet: { objet: m[1] } };
   if ((m = code.match(/^-marque:(\w+)$/))) return { type: 'malus', effet: { marque: m[1] } };

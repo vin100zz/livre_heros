@@ -1,5 +1,5 @@
 import * as M from './moteur.js';
-import { REGLES, prevoir } from './regles.js';
+import { REGLES, STYLES, ATOUTS, prevoir, signal, atoutsDe, heureTexte } from './regles.js';
 import { texteDe, choixDe, lieuDe, sansArticle, majuscule } from './textes.js';
 import { sceneDe, sceneCombat, sceneAccueil } from './scene.js';
 import { dessinerCarte } from './carte.js';
@@ -34,6 +34,13 @@ function accueil() {
     + `<p>${record}${decouverte}${fins}${horsLigne ? ' Prêt à jouer hors ligne.' : ''}</p></div>`;
 }
 
+// --- L'horloge
+const duree = m => m < 60 ? pluriel(m, 'minute') : `${Math.floor(m / 60)}\u00a0h${m % 60 ? `\u00a0${String(m % 60).padStart(2, '0')}` : ''}`;
+function horloge() {
+  const reste = REGLES.temps.aube - etat.heure, presse = reste > 0 && etat.phase !== 'fin' && M.avance(N, etat) < 10;
+  return `<span class="horloge${reste <= 0 || presse ? ' tard' : ''}"><b>${heureTexte(etat.heure)}</b>, ${reste <= 0 ? 'il fait jour' : `l’aube dans ${duree(reste)}${presse ? ', presse-toi' : ''}`}</span>`;
+}
+
 const vie = v => `<div class="barre"><i style="width:${100 * v / REGLES.vieMax}%"></i></div>`;
 function hud() {
   const h = etat.heros;
@@ -42,7 +49,7 @@ function hud() {
     + '<button class="icone" data-a="carte" aria-label="Voir la map"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg></button>'
     + `<button class="icone" data-a="carnet" aria-label="Ouvrir le carnet d’enquête"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h13v18H6zM3.500 8H8M3.500 12H8M3.500 16H8M11.500 8H16M11.500 12H16"/></svg>${etat.phase !== 'rencontre' && nouveauxIndices(etat, scenario.enquete).length ? '<i class="point"></i>' : ''}</button>`
     + '<button class="icone" data-a="accueil" aria-label="Retour à l\'accueil"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>'
-    + (poche ? `<p class="poche">${majuscule(poche)}</p>` : '') + '</header>';
+    + `<p class="poche">${horloge()}${poche ? `<br>${majuscule(poche)}` : ''}</p></header>`;
 }
 
 function note() {
@@ -50,8 +57,9 @@ function note() {
   const signe = v => (v > 0 ? '+' : '−') + Math.abs(v);
   const [classe, t] = {
     sauvegarde: ['', 'Abri atteint, partie sauvegardée' + (n.vie > 0 ? `, tu récupères ${n.vie} de vie` : '')],
-    retour: ['', `Tu reviens à toi avec ${etat.heros.vie} de vie`],
-    victoire: ['bon', `Victoire en ${pluriel(n.tours, 'tour')}`],
+    retour: ['', `Tu reviens à toi avec ${etat.heros.vie} de vie. Tu connais le chemin, tu iras plus vite`],
+    sommeil: ['bon', `${signe(n.vie)} de vie, ${REGLES.temps.repos} minutes de moins`],
+    victoire: ['bon', `Victoire en ${pluriel(n.tours, 'tour')}${n.force ? ', tu t’aguerris : +1 en force' : ''}`],
     bonus: ['bon', n.objet ? `Tu emportes ${univers.objets[n.objet]}` : n.force ? `${signe(n.force)} en force` : n.vie ? `${signe(n.vie)} de vie` : 'Ta vie est déjà au maximum'],
     malus: ['mauvais', n.marque ? `Désormais : ${univers.marques[n.marque].nom}` : n.vie ? `${signe(n.vie)} de vie` : 'Tu tiens à peine debout'],
   }[n.type];
@@ -65,22 +73,32 @@ function trouvailles() {
   return `<button class="note indice${pieces.length ? ' piece' : ''}" data-a="carnet"><span>${echap(t)}</span><b>Carnet</b></button>`;
 }
 
+// Comment se bat l'ennemi, et ce que tes objets y changent
+function facon(n) {
+  const s = STYLES[n.style], atouts = atoutsDe(etat.heros, n), revanche = etat.battu[n.id];
+  if (!s && !atouts.length && !revanche) return '';
+  return '<div class="note facon">' + (s ? `<p><b>${echap(s.nom)}.</b> ${echap(s.regle)}</p>` : '') + (revanche ? '<p>Il porte encore les marques de votre dernier combat.</p>' : '')
+    + atouts.map(o => `<p class="atout">${echap(ATOUTS[o].texte)}</p>`).join('') + '</div>';
+}
+
 function recit() {
   const n = N[etat.noeud], t = texteDe(n, scenario), vaincu = etat.note?.type === 'victoire';
   const lieu = `${lieuDe(n, univers)}, étape ${etat.trace.length}`;
   const variante = varianteDe(etat, scenario.enquete);
-  let titre = variante?.titre ?? t.titre, prose = completer(variante?.texte ?? t.texte, etat, scenario.enquete), bas, apres = trouvailles();
+  let titre = completer(variante?.titre ?? t.titre, etat, scenario.enquete), prose = completer(variante?.texte ?? t.texte, etat, scenario.enquete), bas, apres = trouvailles(), repos = '';
   if (vaincu) { titre = 'La voie est libre'; prose = t.victoire; }
   if (etat.phase === 'rencontre') {
+    apres = facon(n);
     bas = `<button class="fort" data-a="engager">Combattre<br><small>${echap(t.ennemi)}, niveau ${n.niveau}</small></button>`;
   } else if (etat.phase === 'mort') {
     bas = '<button class="fort" data-a="nouvelle">Nouvelle enquête</button><button class="voile" data-a="accueil">Accueil</button>';
   } else if (etat.phase === 'fin') {
     const voies = [...new Set(etat.trace.map(id => N[id].voie).filter(Boolean))].map(v => univers.voies[v].vers).join(', puis ');
-    prose += `\n${etat.trace.length} étapes par ${voies}, ${pluriel(etat.stats.combats, 'combat')} et ${pluriel(etat.stats.defaites, 'défaite')}.`;
+    prose += `\n${etat.trace.length} étapes par ${voies}, ${pluriel(etat.stats.combats, 'combat')} et ${pluriel(etat.stats.defaites, 'défaite')}. Il était ${heureTexte(etat.heure)}.`;
     if (variante?.fin) apres = `<div class="note fin"><p>Fin : ${echap(variante.fin)}</p><p>${echap(variante.raison)}</p><p>${pluriel(carnet.fins.length, 'fin')} découverte${carnet.fins.length > 1 ? 's' : ''} sur ${toutesLesFins().length}</p></div>`;
     bas = '<button class="fort" data-a="nouvelle">Tenter une autre voie</button><button class="voile" data-a="accueil">Accueil</button>';
   } else {
+    if (M.peutDormir(N, etat)) repos = `<button class="note indice dormir" data-a="dormir"><span>Te reposer ici : +${Math.min(REGLES.temps.vieRepos, REGLES.vieMax - etat.heros.vie)} de vie</span><b>${REGLES.temps.repos} minutes</b></button>`;
     const choix = M.choixPossibles(N, etat);
     bas = choix.map((c, i) => {
       const l = choixDe(n, choix, i, scenario);
@@ -90,7 +108,7 @@ function recit() {
   }
   const paragraphes = prose.split(/\n+/).map(p => `<p class="prose">${mis(p)}</p>`).join('');
   return `${hud()}<div class="scene v${n.voie ?? 'N'}">${etat.phase === 'rencontre' ? sceneCombat(n.id, n.niveau) : sceneDe(n)}</div>`
-    + `<main class="texte"><div class="entre"><p class="lieu">${lieu}</p><h2 tabindex="-1">${echap(titre)}</h2>${note()}${paragraphes}${apres}<p class="lieu">${t.provisoire ? 'Texte provisoire, page' : 'Page'} ${n.id}</p></div></main>`
+    + `<main class="texte"><div class="entre"><p class="lieu">${lieu}</p><h2 tabindex="-1">${echap(titre)}</h2>${note()}${repos}${paragraphes}${apres}<p class="lieu">${t.provisoire ? 'Texte provisoire, page' : 'Page'} ${n.id}</p></div></main>`
     + `<nav class="choix" aria-label="Tes choix"><div>${bas}</div></nav>`;
 }
 
@@ -98,22 +116,22 @@ const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 
 const face = v => `<svg viewBox="0 0 60 60" aria-hidden="true">${POINTS[v].map(p => `<circle cx="${15 + p % 3 * 15}" cy="${15 + Math.floor(p / 3) * 15}" r="5.4" fill="#17251f"/>`).join('')}</svg>`;
 
 function duel(roule) {
-  const c = etat.combat, h = etat.heros, e = REGLES.ennemis[c.niveau], perdu = etat.phase === 'defaite';
+  const c = etat.combat, h = etat.heros, perdu = etat.phase === 'defaite';
   const pret = !c.places.includes(null);
   let prev;
   if (pret) {
-    const p = prevoir(h.force, c, c.des[c.places[0]], c.des[c.places[1]]);
-    prev = `<b>Tu infliges ${p.inflige}${p.double ? ' (double !)' : ''}, ${p.inflige >= c.vie ? 'coup fatal' : 'tu subis ' + p.subit}</b>`;
+    const p = prevoir(h, c, c.des[c.places[0]], c.des[c.places[1]]);
+    prev = `<b>Tu infliges ${p.inflige}${p.double ? ' (double !)' : ''}, ${[p.fatal ? (c.style === 'fuyard' && p.inflige < c.vie ? 'il abandonne' : 'coup fatal') : '', !p.fatal || p.subitMax ? `tu subis ${p.subit}${p.subitMax > p.subit ? ` ou ${p.subitMax}` : ''}` : ''].filter(Boolean).join(', ')}</b>`;
   } else if (c.places[0] === null && c.places[1] === null && c.bilan) prev = `<span>Tour ${c.tours} : ${c.bilan.inflige} infligés, ${c.bilan.subit} subis.<br>Place un dé en attaque, un en défense</span>`;
   else prev = c.places[0] === null ? "Touche un dé pour l'attaque" : 'Puis un dé pour la défense';
   const cases = ['Attaque', 'Défense'].map((nom, i) => {
     const v = c.places[i] === null ? 0 : c.des[c.places[i]];
     return `<button class="case${v ? ' plein' : ''}" data-a="retirer" data-v="${i}" aria-label="${nom} : ${v ? v + ', toucher pour retirer' : 'vide'}">${v ? face(v) : ''}${nom}</button>`;
   });
-  return `<div class="scene combat">${sceneCombat(etat.noeud, c.niveau, true)}<div class="ennemi"><div>${echap(texteDe(N[etat.noeud], scenario).ennemi)}<div class="barre"><i style="width:${100 * c.vie / e.vie}%"></i></div>Vie ${c.vie} sur ${e.vie}, armure ${c.armure}</div>`
-    + `<div class="annonce">${perdu ? '' : `Attaque annoncée<b>${c.annonce}</b>`}</div></div></div><main class="plateau">`
+  return `<div class="scene combat">${sceneCombat(etat.noeud, c.niveau, true)}<div class="ennemi"><div>${echap(texteDe(N[etat.noeud], scenario).ennemi)}<div class="barre"><i style="width:${100 * c.vie / c.vieMax}%"></i></div>Vie ${c.vie} sur ${c.vieMax}, armure ${c.armure}${!perdu && signal(c) ? `<p class="signal">${echap(signal(c))}</p>` : ''}</div>`
+    + `<div class="annonce">${perdu ? '' : `Attaque annoncée<b${c.annonces.length > 1 ? ' class="deux"' : ''}>${c.annonces.join(' ou ')}</b>`}</div></div></div><main class="plateau">`
     + `<div class="heros"><div>Ta vie : ${h.vie} sur ${REGLES.vieMax}${vie(h.vie)}</div><span>Force ${h.force}</span></div>`
-    + (perdu ? `<h2 tabindex="-1" style="font-size:34px;margin:28px 0 8px;text-align:center">Tu tombes</h2><p style="text-align:center;margin:0 0 20px">${univers.defaite} Tu repars avec au moins ${REGLES.repos} de vie, sans tes dernières trouvailles.</p><button class="fort" style="width:100%" data-a="reprendre">Reprendre au dernier abri</button>`
+    + (perdu ? `<h2 tabindex="-1" style="font-size:34px;margin:28px 0 8px;text-align:center">Tu tombes</h2><p style="text-align:center;margin:0 0 20px">${univers.defaite} Tu repars avec au moins ${REGLES.repos} de vie, sans tes dernières trouvailles. Tu as perdu ${REGLES.temps.defaite} minutes, mais ton adversaire garde ses blessures.</p><button class="fort" style="width:100%" data-a="reprendre">Reprendre au dernier abri</button>`
       : `<div class="cases">${cases[0]}<button data-a="echanger" aria-label="Échanger attaque et défense" ${c.places.every(p => p === null) ? 'style="visibility:hidden"' : ''}><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>${cases[1]}</div>`
       + `<p class="prevision" aria-live="polite">${prev}</p><div class="des">${c.des.map((v, i) => `<button class="de${roule ? ' roule' : ''}" data-a="placer" data-v="${i}" aria-label="Dé ${v}" ${c.places.includes(i) ? 'disabled' : ''}>${face(v)}</button>`).join('')}</div>`
       + `<div class="actions"><button class="voile" data-a="relancer" ${c.relances ? '' : 'disabled'}>${c.relances ? 'Relancer les dés' : 'Relance utilisée'}</button><button class="fort" data-a="frapper" ${pret ? '' : 'disabled'}>Frapper</button></div>`)
@@ -179,6 +197,7 @@ const ACTIONS = {
   echanger() { avancer(M.echanger(etat)); },
   relancer() { avancer(M.relancer(etat)); return { roule: true }; },
   reprendre() { avancer(M.reprendre(etat)); },
+  dormir() { avancer(M.dormir(N, etat)); },
   carte() { ouvrir('carte'); },
   carnet() { ouvrir('carnet'); },
 };
@@ -213,7 +232,7 @@ try {
     carnet = { connus: c.connus.filter(id => N[id]), quetes: c.quetes, fins: liste(c.fins, []),
       indices: liste(c.indices, scenario.enquete.indices.filter(i => i.noeuds.some(id => vus.has(id))).map(i => i.id)) };
   }
-  const p = lire('quete.partie');
+  const p = M.migrer(N, lire('quete.partie'));
   if (p && M.estValide(N, p)) etat = p;
   else if (p) { avis = 'L’histoire a changé depuis ta dernière partie : il faut recommencer l’enquête.'; ecrire('quete.partie', null); }
   afficher();
