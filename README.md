@@ -1,12 +1,12 @@
+<a href="https://vin100zz.github.io/livre_heros/"><img src="docs/affiche.jpg" alt="Chambre 14" width="100%"></a>
+
 # Chambre 14
 
 Un livre dont vous êtes le héros, à jouer sur téléphone, même hors ligne.
 
 > Ta sœur a disparu. Tu as jusqu'à l'aube.
 
-**Jouer : https://vin100zz.github.io/livre_heros/**
-
-Pour l'installer sur Android : ouvrir l'adresse dans Chrome, puis menu ⋮ et « Ajouter à l'écran d'accueil ».
+Pour l'installer sur Android : ouvrir [le jeu](https://vin100zz.github.io/livre_heros/) dans Chrome, puis menu ⋮ et « Ajouter à l'écran d'accueil ».
 
 **Attention, spoilers :** le dossier `scenario/` contient toute l'histoire, fin comprise.
 
