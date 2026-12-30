@@ -47,5 +47,5 @@ export function dessinerCarte(map, N, univers, etat, connus, W) {
     const ici = n.id === etat.noeud ? `<circle r="${r + 7}" style="fill:none;stroke:var(--trace);stroke-width:3"/>` : '';
     noeuds += `<g class="n ${n.type === 'combat' ? 'combat_' : n.type} ${etatN}" ${ici && 'id="ici"'} transform="translate(${x(n)} ${y(n)})"><circle r="${r}"/>${etatN === 'flou' ? '<text y="6" text-anchor="middle">?</text>' : `<path class="g" d="${g}"/>`}${ici}</g>`;
   }
-  return `<svg width="${W}" height="${haut + total * H + 20}" role="img" aria-label="Chemin parcouru : ${etat.trace.length} étapes">${fond}${liens}${noeuds}</svg>`;
+  return `<svg width="${W}" viewBox="0 0 ${W} ${haut + total * H + 20}" role="img" aria-label="Chemin parcouru : ${etat.trace.length} étapes">${fond}${liens}${noeuds}</svg>`;
 }

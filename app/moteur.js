@@ -73,9 +73,9 @@ export function engager(N, etat, alea) {
     combat: { ...nouveauCombat(N[etat.noeud], etat.heros, alea, etat.battu[etat.noeud]), des: lancer(alea), places: VIDE, tours: 0, bilan: null },
   };
 }
-export const placer = (etat, de) => enCombat(etat, c => {
-  const libre = c.places.indexOf(null);
-  return libre < 0 || c.places.includes(de) ? {} : { places: c.places.map((p, i) => i === libre ? de : p) };
+export const placer = (etat, de, cible) => enCombat(etat, c => {
+  const libre = cible ?? c.places.indexOf(null);
+  return c.places[libre] !== null || !Number.isInteger(de) || !c.des[de] || c.places.includes(de) ? {} : { places: c.places.map((p, i) => i === libre ? de : p) };
 });
 export const retirer = (etat, place) => enCombat(etat, c => ({ places: c.places.map((p, i) => i === place ? null : p) }));
 export const echanger = etat => enCombat(etat, c => ({ places: [c.places[1], c.places[0]] }));
